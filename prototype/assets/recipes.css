@@ -97,3 +97,21 @@
  .rc-detail .rc-steps li{break-inside:avoid}
  .rc-detail .rc-tip{background:none!important;border:1px solid #aaa}
 }
+
+/* One clearly chosen basket, without a stack of recommendations. */
+.rc-basket [data-rc-baskets]{display:block}
+.rc-basket .rc-product{max-width:360px}
+.rc-basket .rc-product img{height:clamp(120px,11vw,145px)}
+.rc-basket .rc-basket-note{margin-bottom:8px}
+@media(max-width:1100px){.rc-basket .rc-product img{height:150px}.rc-basket .rc-product{max-width:360px}}
+/* Shared editorial menu, on desktop and direct links in the mobile drawer. */
+.editorial-nav{position:relative;display:flex;align-items:center;flex-shrink:0;align-self:stretch}
+.editorial-nav-trigger{border:0;background:transparent;padding:0;display:inline-flex;align-items:center;gap:5px;font:650 13px/1.5 system-ui,sans-serif;color:inherit;white-space:nowrap;cursor:pointer}
+.editorial-nav-trigger svg{flex:none;transition:transform .18s}
+.editorial-nav-trigger[aria-expanded="true"] svg{transform:rotate(180deg)}
+.editorial-nav:has(a[aria-current="page"]) .editorial-nav-trigger,.editorial-nav-trigger:hover,.editorial-nav-trigger[aria-expanded="true"]{color:#a96031}
+.editorial-submenu{position:absolute;top:100%;left:50%;transform:translateX(-50%);min-width:205px;padding:7px;background:#fff;border:1px solid #e7dfd5;border-radius:9px;box-shadow:0 12px 32px rgba(39,23,12,.12);z-index:60}
+.editorial-submenu[hidden]{display:none!important}
+.header .nav .editorial-submenu a,.nav .editorial-submenu a{display:block;padding:12px 13px;border-radius:5px;font-size:14px;line-height:1.4;white-space:nowrap}
+.editorial-submenu a:hover,.editorial-submenu a:focus-visible{background:#f8f3eb;color:#965326}
+@media(prefers-reduced-motion:reduce){.editorial-nav-trigger svg{transition:none}}

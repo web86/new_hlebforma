@@ -774,7 +774,7 @@ body.cart-drawer-open{overflow:hidden}
 <body id="page-top">
 <header class="header header-v3"><div class="container header-content">
   <a class="brand" href="v3/index.html" aria-label="Hleb-Forma — главная"><span class="brand-svg"><img src="v2/assets/logo.svg" width="54" height="54" alt=""></span><span class="brand-name">HLEB-FORMA<small>Для тех, кто печёт хлеб</small></span></a>
-  <nav id="navigation" class="nav" aria-label="Основная навигация"><a href="../katalog/">Каталог</a><a href="../akcii/" class="sale-link">Акции</a><a href="../optom/">Оптовикам</a><a href="../blog/">Статьи и рецепты</a><a href="../otzyvy/">Отзывы</a><a href="#delivery">Доставка</a></nav>
+  <nav id="navigation" class="nav" aria-label="Основная навигация"><a href="../katalog/">Каталог</a><a href="../akcii/" class="sale-link">Акции</a><a href="../optom/">Оптовикам</a><div class="editorial-nav" data-editorial-nav><button type="button" class="editorial-nav-trigger" aria-expanded="false" aria-controls="editorial-submenu">Статьи и рецепты <svg width="12" height="12" viewBox="0 0 12 12" fill="none" aria-hidden="true"><path d="m3 4.5 3 3 3-3" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"/></svg></button><div class="editorial-submenu" id="editorial-submenu" hidden><a href="../blog/">Статьи и советы</a><a href="../recipes/">Рецепты хлеба</a></div></div><a href="../otzyvy/">Отзывы</a><a href="#delivery">Доставка</a></nav>
   <div class="header-actions">
     <button class="icon-btn" id="search-trigger" aria-label="Поиск"><svg viewBox="0 0 24 24"><circle cx="10.8" cy="10.8" r="7.5"/><path d="m16.7 16.7 5 5"/></svg></button>
     <a class="icon-btn header-favorites" href="#favorites" aria-label="Избранное"><svg viewBox="0 0 24 24"><path d="M20.3 4.8a5.4 5.4 0 0 0-7.7 0L12 5.5l-.6-.7a5.4 5.4 0 1 0-7.7 7.6L12 21l8.3-8.6a5.4 5.4 0 0 0 0-7.6Z"/></svg><span class="count" id="enh-fav-count" hidden>0</span></a>
@@ -867,7 +867,7 @@ body.cart-drawer-open{overflow:hidden}
 </footer>
 <dialog class="mobile-menu-dialog" id="mobile-menu-dialog" aria-labelledby="mobile-menu-title">
   <div class="mobile-menu-header"><a class="mobile-menu-brand" href="v3/index.html"><img src="v2/assets/logo.svg" width="46" height="46" alt=""><span><strong>HLEB-FORMA</strong><small>Для тех, кто печёт хлеб</small></span></a><button type="button" id="mobile-menu-close" aria-label="Закрыть меню" autofocus><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>
-  <nav class="mobile-sidebar-nav" aria-label="Мобильное меню"><h2 id="mobile-menu-title">Меню</h2><a href="../katalog/">Каталог</a><a href="../akcii/">Акции</a><a href="../optom/">Оптовикам</a><a href="../blog/">Статьи и рецепты</a><a href="../otzyvy/">Отзывы</a><a href="#account">Личный кабинет</a><a href="#favorites">Избранное</a><a href="#compare">Сравнение</a><a href="#delivery">Доставка</a></nav>
+  <nav class="mobile-sidebar-nav" aria-label="Мобильное меню"><h2 id="mobile-menu-title">Меню</h2><a href="../katalog/">Каталог</a><a href="../akcii/">Акции</a><a href="../optom/">Оптовикам</a><a href="../blog/">Статьи и советы</a><a href="../recipes/">Рецепты хлеба</a><a href="../otzyvy/">Отзывы</a><a href="#account">Личный кабинет</a><a href="#favorites">Избранное</a><a href="#compare">Сравнение</a><a href="#delivery">Доставка</a></nav>
   <div class="mobile-menu-contact"><a href="#contacts">Контакты ↗</a><a href="tel:+79612211283">+7 (961) 221-12-83</a></div>
 </dialog>
 <dialog class="cart-side" id="cart-side" aria-labelledby="cart-side-title"><div class="cart-side-head"><h2 id="cart-side-title">Корзина</h2><button type="button" class="cart-side-close" data-cart-side-close aria-label="Закрыть корзину" autofocus>×</button></div><div class="cart-side-body" data-cart-side-body></div></dialog>
@@ -1120,7 +1120,7 @@ body.cart-drawer-open{overflow:hidden}
         if(slug==="home"){location.replace("v3/index.html");return;} if(slug==="quote-form"){location.replace("#wholesale");return;} if(slug==="page-top"){history.replaceState(null,"",location.pathname+location.search+"#"+(app.dataset.route||"catalog"));window.scrollTo(0,0);return;} app.dataset.route=slug; var selected=slug.split("-")[0]; if(selected==="product")selected="catalog";
         document.querySelectorAll("#navigation a").forEach(function(a){
           a.removeAttribute("aria-current");
-          if(a.getAttribute("href")==="#"+selected||(selected==="catalog"&&a.getAttribute("href")==="../katalog/")||(selected==="wholesale"&&a.getAttribute("href")==="../optom/")||((selected==="articles"||selected==="recipes")&&a.getAttribute("href")==="../blog/")||(selected==="reviews"&&a.getAttribute("href")==="../otzyvy/")||(selected==="sale"&&a.getAttribute("href")==="../akcii/"))a.setAttribute("aria-current","page");
+          if(a.getAttribute("href")==="#"+selected||(selected==="catalog"&&a.getAttribute("href")==="../katalog/")||(selected==="wholesale"&&a.getAttribute("href")==="../optom/")||(selected==="articles"&&a.getAttribute("href")==="../blog/")||(selected==="recipes"&&a.getAttribute("href")==="../recipes/")||(selected==="reviews"&&a.getAttribute("href")==="../otzyvy/")||(selected==="sale"&&a.getAttribute("href")==="../akcii/"))a.setAttribute("aria-current","page");
         });
         if(slug==="home"){app.innerHTML=home();}
         else if(slug==="catalog"){app.innerHTML=catalog();updateCatalog();}
@@ -1494,6 +1494,7 @@ body.cart-drawer-open{overflow:hidden}
   sync();
 })();
 </script>
+<script src="assets/editorial-nav.js" defer></script>
 <script src="assets/community.js" defer></script>
 </body>
 </html>
