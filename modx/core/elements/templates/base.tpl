@@ -23,6 +23,7 @@
     {block 'overlays'}
         {include 'file:chunks/common/mobile-menu.tpl'}
         {include 'file:chunks/cart/drawer.tpl'}
+        {if 'hf_search_enabled' | option}{include 'file:chunks/common/search.tpl'}{/if}
         <div class="hf-toast-stack" id="hf-toast-stack" role="region" aria-label="Уведомления магазина" hidden></div>
     {/block}
     {block 'scripts'}

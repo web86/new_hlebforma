@@ -41,6 +41,7 @@ if(header){
   sync();
 }
 document.querySelectorAll('.header-actions [data-action]:not([data-action="menu"]):not([data-action="compare"]):not([data-action="cart"])').forEach(button=>{
+  if(button.dataset.action==='search'&&$('#hf-search-dialog'))return;
   button.addEventListener('click',()=>window.hfNotify?.('Эта функция будет доступна после подключения магазина.','info'));
 });
 const subscribe=$('#subscribe');
