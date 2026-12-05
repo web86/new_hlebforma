@@ -7,6 +7,23 @@ const $=s=>root.querySelector(s),$$=s=>[...root.querySelectorAll(s)];
 const message=$('[data-hf-account-message]'),retry=$('[data-hf-account-retry]');
 const mode=root.dataset.hfAccountMode,params=new URLSearchParams(location.search);
 const returnToCheckout=params.get('next')==='checkout';
+const yandexLink=$('[data-hf-yandex-login]');
+if(yandexLink&&returnToCheckout)yandexLink.href='/auth/yandex/callback/?hf_action=start&next=checkout';
+const yandexNotices={
+  linked:['Яндекс ID привязан. Теперь можно входить через Яндекс.'],
+  disconnected:['Яндекс ID отключён. Вход по email и паролю сохранён.'],
+  unlinked:['Этот Яндекс ID ещё не привязан. Войдите по email и паролю или зарегистрируйтесь, затем подключите Яндекс ID в разделе «Мои данные».',true],
+  login_first:['Сначала войдите в личный кабинет по email и паролю.',true],
+  verify:['Сначала подтвердите email своего аккаунта в личном кабинете.',true],
+  password:['Не удалось подтвердить пароль. Откройте «Мои данные» и повторите попытку.',true],
+  conflict:['Яндекс ID уже связан с аккаунтом или к вашему аккаунту привязан другой Яндекс ID. Автоматическое объединение недоступно.',true],
+  unavailable:['Не удалось войти в этот аккаунт. Обратитесь в магазин.',true],
+  expired:['Сеанс подключения истёк или изменился. Начните вход заново.',true],
+  denied:['Вход через Яндекс отменён или не разрешён.',true],
+  rate:['Слишком много попыток. Попробуйте позже.',true],
+  disabled:['Вход через Яндекс ещё не подключён.',true],
+  error:['Не удалось выполнить вход через Яндекс. Попробуйте снова или войдите по email и паролю.',true]
+};
 let resetToken=mode==='reset'?(params.get('token')||''):'';
 if(mode==='reset'&&resetToken){try{history.replaceState(history.state,'',location.pathname);}catch(e){}}
 const minPassword=Math.max(8,Number(root.dataset.hfPasswordMin)||8);
@@ -297,6 +314,11 @@ async function init(){
     if(d.authenticated&&idOf(d.customer?.id))await dashboard(m,d.customer);
     else auth('login');
     if(params.get('ms3_email_verified')==='1')say('Email подтверждён. Если необходимо, войдите в личный кабинет.');
+    const notice=params.get('yandex');
+    if(notice&&Object.hasOwn(yandexNotices,notice)){
+      say(...yandexNotices[notice]);
+      try{const u=new URL(location.href);u.searchParams.delete('yandex');history.replaceState(history.state,'',u.href);}catch(e){}
+    }
   }catch(e){say(e.message||'Не удалось загрузить личный кабинет.',true);retry.hidden=false;}
   finally{busy=false;controls();}
 }

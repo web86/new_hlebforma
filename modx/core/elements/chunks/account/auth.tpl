@@ -29,11 +29,15 @@
             <button class="button button-dark" type="submit" disabled>Отправить письмо</button>
             <button type="button" class="hf-ac-text-button" data-hf-ac-auth-tab="login">← Вернуться ко входу</button>
         </form>
-        {* Prepared UI only. Do not activate until a verified MS3-compatible OAuth provider is installed. *}
         <div class="hf-ac-yandex" data-hf-ac-yandex>
             <div class="hf-ac-or"><span>или</span></div>
-            <button class="hf-ac-yandex-button" type="button" disabled aria-describedby="hf-ac-yandex-note"><span class="hf-ac-yandex-mark" aria-hidden="true">Я</span> Войти через Яндекс</button>
-            <p id="hf-ac-yandex-note" class="hf-ac-hint">Будет доступно после подключения Яндекс ID.</p>
+            {if 'hf_yandex_auth_enabled' | option}
+                <a class="hf-ac-yandex-button" href="/auth/yandex/callback/?hf_action=start" data-hf-yandex-login aria-describedby="hf-ac-yandex-note"><span class="hf-ac-yandex-mark" aria-hidden="true">Я</span> Войти через Яндекс</a>
+                <p id="hf-ac-yandex-note" class="hf-ac-hint">Для первого входа привяжите Яндекс ID в разделе «Мои данные».</p>
+            {else}
+                <button class="hf-ac-yandex-button" type="button" disabled aria-describedby="hf-ac-yandex-note"><span class="hf-ac-yandex-mark" aria-hidden="true">Я</span> Войти через Яндекс</button>
+                <p id="hf-ac-yandex-note" class="hf-ac-hint">Будет доступно после подключения Яндекс ID.</p>
+            {/if}
         </div>
     </div>
 </div>

@@ -181,3 +181,11 @@
  .hf-ac-nav button svg{width:19px;height:19px}
 }
 @media(max-width:360px){.hf-ac-kpi small{font-size:10px}.hf-ac-order-title{gap:4px}.hf-ac-order-price{font-size:18px}}
+
+/* 0.7.0 — active Yandex sign-in and account binding. */
+.hf-ac-yandex-button{text-decoration:none;box-sizing:border-box;line-height:1.4}
+a.hf-ac-yandex-button:hover{background:#f5e7d7;border-color:#a96031;color:#35251a}
+.hf-ac-yandex-settings{border-top:1px solid var(--ac-line);margin-top:24px;padding-top:19px;max-width:570px}
+.hf-ac-yandex-settings h3{font:700 22px/1.2 Georgia,serif;margin:0 0 7px}
+.hf-ac-yandex-settings .hf-ac-yandex-button{margin-top:12px;width:fit-content;padding:10px 16px}
+@media(max-width:640px){.hf-ac-yandex-settings .hf-ac-yandex-button{width:100%}}

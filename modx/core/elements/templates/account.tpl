@@ -3,7 +3,7 @@
 {block 'head'}
     <meta name="referrer" content="no-referrer">
     {parent}
-    <link rel="stylesheet" href="/assets/hlebforma/css/account.css?v=0.6.1">
+    <link rel="stylesheet" href="/assets/hlebforma/css/account.css?v=0.7.0">
 {/block}
 
 {block 'content'}
@@ -28,5 +28,5 @@
 
 {block 'scripts'}
     {parent}
-    <script src="/assets/hlebforma/js/account.js?v=0.6.2" defer></script>
+    <script src="/assets/hlebforma/js/account.js?v=0.7.0" defer></script>
 {/block}

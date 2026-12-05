@@ -30,6 +30,13 @@
                 <button class="button button-dark" type="submit" disabled>Сохранить изменения</button>
                 <button class="hf-ac-text-button" type="button" data-hf-ac-password-link>Получить ссылку для смены пароля</button>
             </form>
+            {if 'hf_yandex_auth_enabled' | option}
+                <div class="hf-ac-yandex-settings">
+                    <h3>Быстрый вход</h3>
+                    <p class="hf-ac-hint">Привяжите Яндекс ID, чтобы входить в этот же аккаунт без пароля.</p>
+                    <a class="hf-ac-yandex-button" href="/auth/yandex/callback/?hf_action=link"><span class="hf-ac-yandex-mark" aria-hidden="true">Я</span> Управлять Яндекс ID ↗</a>
+                </div>
+            {/if}
         </section>
         <section class="hf-ac-panel" data-hf-ac-panel="addresses" hidden>
             <div class="hf-ac-panel-head"><h2>Адреса доставки</h2><button class="button button-outline" type="button" data-hf-ac-new-address>Добавить адрес</button></div>
