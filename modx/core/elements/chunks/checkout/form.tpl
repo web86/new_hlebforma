@@ -2,6 +2,7 @@
     <div class="hf-co-main">
         <fieldset class="hf-co-panel" data-hf-co-fields disabled>
             <legend><span>1</span> Контактные данные</legend>
+            <p class="hf-co-hint" data-hf-co-account-login hidden>Уже заказывали? <a class="text-link" href="/account/?next=checkout">Войти в личный кабинет ↗</a></p>
             <div class="hf-co-grid">
                     <label class="hf-co-field"><span>Имя<span class="hf-co-required" data-hf-co-star="first_name"> *</span></span><input name="first_name" type="text" autocomplete="given-name" maxlength="255" required><small data-hf-co-error="first_name" hidden></small></label>
                     <label class="hf-co-field"><span>Фамилия<span class="hf-co-required" data-hf-co-star="last_name" hidden> *</span></span><input name="last_name" type="text" autocomplete="family-name" maxlength="255"><small data-hf-co-error="last_name" hidden></small></label>
@@ -15,6 +16,7 @@
             <small class="hf-co-field-error" data-hf-co-error="delivery_id" hidden></small>
             <div class="hf-co-address" data-hf-co-address hidden>
                 <h3>Адрес получения</h3>
+                <label class="hf-co-field" data-hf-co-saved-wrap hidden style="margin-bottom:12px"><span>Сохранённые адреса</span><select data-hf-co-saved style="width:100%;min-height:44px;border:1px solid #d6cbc0;border-radius:6px;background:#fff;padding:8px;font:inherit"><option value="">Выбрать адрес</option></select></label>
                 <div class="hf-co-grid">
                     <label class="hf-co-field"><span>Страна<span class="hf-co-required" data-hf-co-star="country" hidden> *</span></span><input name="country" type="text" autocomplete="country-name" maxlength="100"><small data-hf-co-error="country" hidden></small></label>
                     <label class="hf-co-field"><span>Регион<span class="hf-co-required" data-hf-co-star="region" hidden> *</span></span><input name="region" type="text" autocomplete="address-level1" maxlength="100"><small data-hf-co-error="region" hidden></small></label>

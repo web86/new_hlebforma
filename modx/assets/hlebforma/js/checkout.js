@@ -55,6 +55,27 @@ function isPickup(delivery){return /самовывоз|pickup/i.test(delivery?.n
 function element(tag,text,className){const e=document.createElement(tag);if(text!==undefined)e.textContent=text;if(className)e.className=className;return e;}
 let cart=null,order=null,deliveries=[],payments=[],quote=null,quoteKey='',started=false,busy=false,ready=false,locked=false;
 let storedDelivery=0,storedPayment=0;
+let accountAddresses=[];
+async function loadAccount(m){
+  // Optional enhancement only; checkout must work if customer endpoints fail.
+  try{
+    const r=await m.apiClient.get('/api/v1/customer/me');
+    if(r?.success!==true)return;
+    const d=r.data??r.object;
+    if(d?.authenticated===false){$('[data-hf-co-account-login]').hidden=false;return;}
+    if(d?.authenticated!==true||!d.customer)return;
+    for(const k of contactFields)if(!input(k).value&&typeof d.customer[k]==='string')input(k).value=d.customer[k];
+    const a=await m.apiClient.get('/api/v1/customer/addresses');
+    if(a?.success!==true||!Array.isArray(a.data?.items))return;
+    accountAddresses=a.data.items.filter(x=>Number.isSafeInteger(Number(x.id))&&Number(x.id)>0);
+    const select=$('[data-hf-co-saved]');
+    for(const addr of accountAddresses){
+      const o=document.createElement('option');o.value=String(addr.id);
+      o.textContent=[addr.name,addr.city,addr.street,addr.building].filter(Boolean).join(' · ');select.append(o);
+    }
+    $('[data-hf-co-saved-wrap]').hidden=!accountAddresses.length;
+  }catch(e){/* No profile or address data is required for guest checkout. */}
+}
 function message(text='',isError=false){
   feedback.textContent=text;feedback.hidden=!text;feedback.classList.toggle('is-error',isError);
 }
@@ -215,6 +236,7 @@ async function init(){
     deliveries=normalizeMethods(payload(d,'Не удалось загрузить доставку.').items).filter(m=>eligiblePayments(m,payments,allowed).length>0);
     if(!deliveries.length)throw Error('Нет активной доставки с разрешённым способом оплаты. Проверьте их связь в MiniShop3.');
     restoreDraft(draft);
+    await loadAccount(ms);
     refreshMethods('[data-hf-co-deliveries]',deliveries,'delivery_id',deliveries.some(x=>x.id===storedDelivery)?storedDelivery:deliveries[0].id);
     renderPayments(storedPayment);
     renderItems();form.hidden=false;ready=true;message();displayQuote();
@@ -235,6 +257,12 @@ form.addEventListener('input',e=>{
   if(knownFields.has(e.target.name))errorField(e.target.name,'');
 });
 form.addEventListener('change',e=>{
+  if(e.target.matches('[data-hf-co-saved]')){
+    const addr=accountAddresses.find(a=>String(a.id)===e.target.value);
+    if(!addr)return;
+    for(const k of addressFields)input(k).value=typeof addr[k]==='string'||typeof addr[k]==='number'?String(addr[k]):'';
+    invalidate();runQuote();return;
+  }
   if(e.target.name==='delivery_id'){
     const old=select('payment_id');renderPayments(old);clearErrors();invalidate();
     const unsupported=unsupportedRequired();
