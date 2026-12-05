@@ -34,6 +34,10 @@ const add=document.querySelector('[data-hf-compare-add]');
 const control=document.querySelector('[data-hf-compare-control]');
 const removeCurrent=document.querySelector('[data-hf-compare-remove]');
 const status=document.querySelector('[data-hf-compare-status]');
+function notify(text,type='success'){
+  if(window.hfNotify?.(text,type)){if(status)status.textContent='';}
+  else if(status)status.textContent=text;
+}
 let current=null;
 if(add){
   const root=add.closest('[data-hf-product]');
@@ -121,19 +125,19 @@ dialog.addEventListener('click',e=>{
 body.addEventListener('click',e=>{
   const remove=e.target.closest('[data-remove-id]'),clear=e.target.closest('[data-clear]');
   if(remove)selected=selected.filter(p=>p.id!==remove.dataset.removeId);else if(clear)selected=[];else return;
-  save();update();close.focus();
+  save();update();close.focus();notify(remove?'Товар убран из сравнения.':'Список сравнения очищен.');
 });
 if(add&&current){
   add.addEventListener('click',()=>{
     if(selected.some(p=>p.id===current.id)){open(add);return;}
-    if(selected.length>=MAX){if(status)status.textContent='Можно сравнить до '+MAX+' товаров. Уберите одну модель.';open(add);return;}
+    if(selected.length>=MAX){open(add);notify('Можно сравнить до '+MAX+' товаров. Уберите одну модель.','error');return;}
     selected.push(current);
-    if(status)status.textContent='Товар добавлен в сравнение.';
+    notify('Товар добавлен в сравнение.');
     save();update();
   });
   if(removeCurrent)removeCurrent.addEventListener('click',()=>{
     selected=selected.filter(p=>p.id!==current.id);
-    if(status)status.textContent='Товар убран из сравнения.';
+    notify('Товар убран из сравнения.');
     save();update();add.focus({preventScroll:true});
   });
 }

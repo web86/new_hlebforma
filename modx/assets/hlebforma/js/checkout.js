@@ -76,8 +76,11 @@ async function loadAccount(m){
     $('[data-hf-co-saved-wrap]').hidden=!accountAddresses.length;
   }catch(e){/* No profile or address data is required for guest checkout. */}
 }
-function message(text='',isError=false){
-  feedback.textContent=text;feedback.hidden=!text;feedback.classList.toggle('is-error',isError);
+function message(text='',isError=false,keep=false){
+  const shown=Boolean(text&&window.hfNotify?.(text,isError?'error':'info'));
+  feedback.setAttribute('aria-live',shown?'off':'polite');
+  feedback.textContent=text;feedback.hidden=!text||(shown&&!keep&&ready&&!locked&&!unsupportedRequired().length);
+  feedback.classList.toggle('is-error',isError);
 }
 function select(name){return Number(form.querySelector('input[name="'+name+'"]:checked')?.value||0);}
 function delivery(){return deliveries.find(x=>x.id===select('delivery_id'));}
@@ -243,7 +246,7 @@ async function init(){
     if(unsupportedRequired().length)message('Для этой доставки нужны дополнительные поля: '+unsupportedRequired().join(', ')+'. Проверьте настройки MiniShop3.',true);
     else if(addressReady())await calculateQuote();
   }catch(e){
-    showErrors(e.result);message(e.message||'Не удалось подготовить оформление.',true);reload.hidden=false;
+    showErrors(e.result);message(e.message||'Не удалось подготовить оформление.',true,true);reload.hidden=false;
   }finally{busy=false;controls();}
 }
 function lockUncertain(uuid,text){
@@ -285,7 +288,7 @@ form.addEventListener('submit',async e=>{
     await calculateQuote({saveContact:true});
     draftUuid=order?.uuid||draftUuid;
     if(!equalQuote(reviewed,quote)||reviewedCart!==cartSignature(cart)){
-      message('Состав или стоимость заказа изменились. Проверьте новую сумму и нажмите оформление ещё раз.',true);return;
+      message('Состав или стоимость заказа изменились. Проверьте новую сумму и нажмите оформление ещё раз.',true,true);return;
     }
     sent=true;
     const result=await ms.orderAPI.submit();

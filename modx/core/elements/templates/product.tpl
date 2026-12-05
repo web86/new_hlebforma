@@ -11,5 +11,5 @@
 
 {block 'scripts'}
     {parent}
-    <script src="/assets/hlebforma/js/product.js?v=0.3.1" defer></script>
+    <script src="/assets/hlebforma/js/product.js?v=0.7.2" defer></script>
 {/block}

@@ -103,6 +103,11 @@ function isSwipe(dx,dy){return Math.abs(dx)>=45&&Math.abs(dx)>Math.abs(dy)*1.3;}
     shareDialog.querySelector('[data-pdp-telegram]').href='https://t.me/share/url?url='+enc(url)+'&text='+enc(title);
     shareDialog.querySelector('[data-pdp-email]').href='mailto:?subject='+enc(title)+'&body='+enc(title+'\n'+url);
     const status=shareDialog.querySelector('[data-pdp-share-status]'),input=shareDialog.querySelector('input');
+    function shareNotice(text,type='success',keep=false){
+      const shown=Boolean(window.hfNotify?.(text,type));
+      status.setAttribute('aria-live',shown?'off':'polite');
+      status.textContent=shown&&!keep?'':text;
+    }
     share.hidden=false;
     function closeShare(){
       if(typeof shareDialog.close==='function'&&shareDialog.open)shareDialog.close();
@@ -123,13 +128,13 @@ function isSwipe(dx,dy){return Math.abs(dx)>=45&&Math.abs(dx)>Math.abs(dy)*1.3;}
     shareDialog.querySelector('[data-pdp-copy]').addEventListener('click',async()=>{
       try{
         if(typeof navigator.clipboard?.writeText==='function'){
-          await navigator.clipboard.writeText(url);status.textContent='Ссылка скопирована';return;
+          await navigator.clipboard.writeText(url);shareNotice('Ссылка скопирована');return;
         }
       }catch(e){/* manual copy fallback */}
       input.focus();input.select();
       let copied=false;
       try{copied=document.execCommand('copy');}catch(e){}
-      status.textContent=copied?'Ссылка скопирована':'Ссылка выделена. Скопируйте её вручную.';
+      shareNotice(copied?'Ссылка скопирована':'Ссылка выделена. Скопируйте её вручную.',copied?'success':'info',!copied);
     });
   }
 })();

@@ -60,10 +60,15 @@ function inputData(form,keys){return Object.fromEntries(keys.map(k=>[k,String(fo
 function fill(form,data,keys){for(const k of keys){const input=form.elements.namedItem(k);if(input)input.value=text(data?.[k]);}}
 function native(){const m=window.ms3;return m?.customerAPI&&m?.apiClient?.get?m:null;}
 let started=false,busy=false,ready=false,customer=null,section='orders',addresses=[],editId=0,orderOffset=0,orderTotal=0,shownOrders=new Set(),authTab='login';
-function say(value='',error=false){message.textContent=value;message.hidden=!value;message.classList.toggle('is-error',error);}
+function say(value='',error=false,keep=false){
+  const shown=Boolean(value&&window.hfNotify?.(value,error?'error':'success'));
+  message.setAttribute('aria-live',shown?'off':'polite');
+  message.textContent=value;message.hidden=!value||(shown&&ready&&!keep);
+  message.classList.toggle('is-error',error);
+}
 function controls(){
   root.setAttribute('aria-busy',String(busy));
-  $$('button, input:not([readonly]), textarea').forEach(e=>{e.disabled=!ready||busy||e.classList.contains('hf-ac-yandex-button');});
+  $$('button:not([data-hf-toast-close]), input:not([readonly]), textarea').forEach(e=>{e.disabled=!ready||busy||e.classList.contains('hf-ac-yandex-button');});
   if(mode==='reset'&&!resetToken){const b=$('[data-hf-ac-form="reset"] button[type="submit"]');if(b)b.disabled=true;}
 }
 function auth(tab){
@@ -323,7 +328,7 @@ async function init(){
       say(...yandexNotices[notice]);
       try{const u=new URL(location.href);u.searchParams.delete('yandex');history.replaceState(history.state,'',u.href);}catch(e){}
     }
-  }catch(e){say(e.message||'Не удалось загрузить личный кабинет.',true);retry.hidden=false;}
+  }catch(e){say(e.message||'Не удалось загрузить личный кабинет.',true,true);retry.hidden=false;}
   finally{busy=false;controls();}
 }
 root.addEventListener('submit',event=>{
@@ -353,7 +358,7 @@ root.addEventListener('submit',event=>{
         if(!resetToken)throw Error('Запросите новую ссылку восстановления.');
         const p=checkPassword(f);
         payload(await m.apiClient.post('/api/v1/customer/reset-password',{token:resetToken,password:p,password_confirm:p}),'Не удалось изменить пароль.');
-        resetToken='';clearPasswords(f);f.reset();$('[data-hf-ac-reset]').hidden=true;retry.hidden=false;say('Пароль изменён. Войдите с новым паролем.');
+        resetToken='';clearPasswords(f);f.reset();$('[data-hf-ac-reset]').hidden=true;retry.hidden=false;say('Пароль изменён. Войдите с новым паролем.',false,true);
       }else if(kind==='profile'){
         const data=payload(await m.customerAPI.updateProfile(inputData(f,profileFields)),'Не удалось сохранить данные.');
         if(!data?.customer)throw Error('Не удалось подтвердить сохранение.');

@@ -40,16 +40,8 @@ if(header){
   window.addEventListener('pageshow',sync);
   sync();
 }
-const toast=$('#toast');
-let timer;
 document.querySelectorAll('.header-actions [data-action]:not([data-action="menu"]):not([data-action="compare"]):not([data-action="cart"])').forEach(button=>{
-  button.addEventListener('click',()=>{
-    if(!toast)return;
-    toast.textContent='Эта функция будет доступна после подключения магазина.';
-    toast.classList.add('show');
-    clearTimeout(timer);
-    timer=setTimeout(()=>toast.classList.remove('show'),3300);
-  });
+  button.addEventListener('click',()=>window.hfNotify?.('Эта функция будет доступна после подключения магазина.','info'));
 });
 const subscribe=$('#subscribe');
 if(subscribe)subscribe.addEventListener('submit',event=>event.preventDefault());

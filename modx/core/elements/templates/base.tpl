@@ -23,7 +23,7 @@
     {block 'overlays'}
         {include 'file:chunks/common/mobile-menu.tpl'}
         {include 'file:chunks/cart/drawer.tpl'}
-        <div class="toast" id="toast" role="status" aria-live="polite"></div>
+        <div class="hf-toast-stack" id="hf-toast-stack" role="region" aria-label="Уведомления магазина" hidden></div>
     {/block}
     {block 'scripts'}
         {include 'file:chunks/common/scripts.tpl'}

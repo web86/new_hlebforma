@@ -24,5 +24,5 @@
 
 {block 'scripts'}
     {parent}
-    <script src="/assets/hlebforma/js/checkout.js?v=0.6.0" defer></script>
+    <script src="/assets/hlebforma/js/checkout.js?v=0.7.2" defer></script>
 {/block}

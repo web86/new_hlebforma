@@ -65,8 +65,13 @@ function nativeClient(){
   const ms=window.ms3;
   return ms?.cartAPI?.get&&ms?.apiClient?.post?ms:null;
 }
+let lastNotice='';
 function syncControls(){
   const enabled=valid&&!busy;
+  const loading=feedback==='Загружаем корзину…';
+  const key=feedback&&!loading?(error?'error:':'success:')+feedback:'';
+  if(!key)lastNotice='';
+  if(key&&key!==lastNotice&&window.hfNotify?.(feedback,error?'error':'success'))lastNotice=key;
   document.querySelectorAll('[data-hf-cart-add]').forEach(b=>b.disabled=!enabled);
   if(qtyInput){
     const value=clampCount(qtyInput.value,maxCount);
@@ -88,9 +93,12 @@ function syncControls(){
     const retry=$(v,'[data-hf-cart-refresh]');
     retry.hidden=valid&&!error||busy;retry.disabled=busy;
     const message=$(v,'[data-hf-cart-feedback]');
+    // Keep progress and unrecoverable errors inline; routine messages use the shared stack.
+    const inline=Boolean(feedback&&(loading||(error&&!valid)||key!==lastNotice));
+    message.setAttribute('aria-live',key&&key===lastNotice?'off':'polite');
     message.textContent=feedback;
     message.classList.toggle('is-error',error);
-    message.hidden=!feedback;
+    message.hidden=!inline;
   });
   if(sticky){sticky.hidden=!valid;document.body.classList.toggle('hf-has-mobile-buy',valid);}
 }
@@ -193,6 +201,7 @@ async function mutate(action,data,trigger){
     state=cartPayload(await ms.apiClient.post('/api/v1/cart/'+action,{...data,include_thumbs:1}));
     valid=true;
     if(isAdd){feedback='Товар добавлен в корзину';showDrawer(trigger);}
+    else if(action==='remove')feedback='Товар удалён из корзины';
   }catch(e){
     console.warn('[Hleb-Forma cart] mutation',e);
     if(isAdd)showDrawer(trigger);
