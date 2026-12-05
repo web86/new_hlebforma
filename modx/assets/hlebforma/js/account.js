@@ -42,7 +42,7 @@ let started=false,busy=false,ready=false,customer=null,section='orders',addresse
 function say(value='',error=false){message.textContent=value;message.hidden=!value;message.classList.toggle('is-error',error);}
 function controls(){
   root.setAttribute('aria-busy',String(busy));
-  $('button, input:not([readonly]), textarea').forEach(e=>{e.disabled=!ready||busy||e.classList.contains('hf-ac-yandex-button');});
+  $$('button, input:not([readonly]), textarea').forEach(e=>{e.disabled=!ready||busy||e.classList.contains('hf-ac-yandex-button');});
   if(mode==='reset'&&!resetToken){const b=$('[data-hf-ac-form="reset"] button[type="submit"]');if(b)b.disabled=true;}
 }
 function auth(tab){
@@ -54,7 +54,7 @@ function auth(tab){
     if(!active)f.querySelectorAll('input[type="password"]').forEach(p=>p.value='');
     f.hidden=!active;
   }
-  $('[data-hf-ac-auth-tab]').forEach(b=>{if(b.hasAttribute('aria-pressed'))b.setAttribute('aria-pressed',String(b.dataset.hfAcAuthTab===tab));});
+  $$('[data-hf-ac-auth-tab]').forEach(b=>{if(b.hasAttribute('aria-pressed'))b.setAttribute('aria-pressed',String(b.dataset.hfAcAuthTab===tab));});
   const yandex=$('[data-hf-ac-yandex]');if(yandex)yandex.hidden=tab==='forgot';
 }
 function profile(c){
@@ -86,6 +86,11 @@ function orderUnits(products){
 }
 function countValue(n){return n!==null&&n!==undefined&&n!==''&&Number.isSafeInteger(Number(n))&&Number(n)>=0?Number(n):null;}
 function setKpi(key,n){const el=$('[data-hf-ac-kpi="'+key+'"]');if(el)el.textContent=n===null?'—':String(n);}
+function methodName(value){
+  const name=text(value);
+  const labels={'ms3_delivery_self_pickup':'Самовывоз','ms3_payment_cash':'Наличные'};
+  return Object.hasOwn(labels,name)?labels[name]:name;
+}
 function statusClass(o){
   const id=idOf(o.status_id);
   if(id===finalStatusIds[0]&&id===Number(root.dataset.hfStatusSent||4))return 'is-sent';
@@ -154,7 +159,7 @@ async function enrichOrder(m,card){
     if(!d?.order||idOf(d.order.id)!==card.id||!Array.isArray(d.products))throw Error('Invalid order detail');
     const {count,models}=orderUnits(d.products);
     const metaRow=element('div',undefined,'hf-ac-order-meta');
-    metaRow.append(meta('box','Количество',count+' шт.'),meta('truck','Доставка',text(d.delivery?.name)||'—'),meta('card','Оплата',text(d.payment?.name)||'—'));
+    metaRow.append(meta('box','Количество',count+' шт.'),meta('truck','Доставка',methodName(d.delivery?.name)||'—'),meta('card','Оплата',methodName(d.payment?.name)||'—'));
     const composition=element('p',undefined,'hf-ac-order-composition');
     const names=models.slice(0,3).map(x=>x.name);
     composition.textContent=names.length?'Состав: '+names.join(', ')+(models.length>3?' и ещё '+(models.length-3):''):'Состав заказа уточняется.';
@@ -220,7 +225,7 @@ async function orderDetail(m,id){
   for(const p of d.products){const r=element('div');r.append(element('span',(text(p.name)||'Товар')+' · '+text(p.count)+' шт.'),element('strong',money(p.cost)));list.append(r);}
   target.append(list);
   const totals=element('div',undefined,'hf-ac-detail-costs');
-  detailRow(totals,'Доставка',d.delivery?.name);detailRow(totals,'Оплата',d.payment?.name);
+  detailRow(totals,'Доставка',methodName(d.delivery?.name));detailRow(totals,'Оплата',methodName(d.payment?.name));
   detailRow(totals,'Адрес',d.address?addressText(d.address):'');
   detailRow(totals,'Товары',money(o.cart_cost));detailRow(totals,'Стоимость доставки',money(o.delivery_cost));detailRow(totals,'Итого',money(o.cost));
   target.append(totals,link('Вопрос по заказу ↗','/#contacts'));

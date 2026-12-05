@@ -28,5 +28,5 @@
 
 {block 'scripts'}
     {parent}
-    <script src="/assets/hlebforma/js/account.js?v=0.6.1" defer></script>
+    <script src="/assets/hlebforma/js/account.js?v=0.6.2" defer></script>
 {/block}
