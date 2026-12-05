@@ -8,6 +8,9 @@
     'showZeroPrice' => 0,
     'includeThumbs' => 'medium',
     'includeOptions' => 'shape,dough_min,dough_max',
+    'includeTVs' => 'bread_image',
+    'tvPrefix' => 'tv_',
+    'prepareTVs' => 1,
     'withCurrency' => 1,
     'tpl' => '@FILE chunks/shop/product-card.tpl'
 ]}

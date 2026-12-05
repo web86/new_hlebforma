@@ -40,6 +40,20 @@
     {/if}
 {/if}
 
+{* Optional product-specific TV takes priority over shape illustration. *}
+{set $breadPhoto = ''}
+{set $breadAlt = 'Пример готового хлеба, иллюстративная фотография'}
+{set $breadHint = 'Пример готового хлеба · иллюстрация'}
+{if $hasPhoto}
+    {if $tv_bread_image?}
+        {set $breadPhoto = $tv_bread_image}
+        {set $breadAlt = 'Фото готового хлеба'}
+        {set $breadHint = 'Готовый хлеб'}
+    {elseif $bread}
+        {set $breadPhoto = '/assets/hlebforma/home/bread/' ~ $bread ~ '.webp'}
+    {/if}
+{/if}
+
 {set $min = 0}
 {set $max = 0}
 {if $dough_min[0]?}
@@ -56,10 +70,10 @@
 <article class="product-card v3-card" data-id="{$id}">
     <button class="wish" type="button" disabled aria-label="Избранное пока недоступно">♡</button>
     <a class="v3-visual" href="{$productUrl|escape}">
-        <img class="{if $bread}basket-shot{else}product-shot{/if}" src="{$photo|escape}" alt="{$pagetitle|escape}" loading="lazy" decoding="async">
-        {if $bread}
-            <img class="bread-shot" src="/assets/hlebforma/home/bread/{$bread}.webp" alt="Пример готового хлеба, иллюстративная фотография" loading="lazy" decoding="async">
-            <span class="baked-hint">Пример готового хлеба · иллюстрация</span>
+        <img class="{if $breadPhoto}basket-shot{else}product-shot{/if}" src="{$photo|escape}" alt="{$pagetitle|escape}" loading="lazy" decoding="async">
+        {if $breadPhoto}
+            <img class="bread-shot" src="{$breadPhoto|escape}" alt="{$breadAlt|escape}" loading="lazy" decoding="async">
+            <span class="baked-hint">{$breadHint|escape}</span>
         {/if}
     </a>
     <div class="v3-product-body">
