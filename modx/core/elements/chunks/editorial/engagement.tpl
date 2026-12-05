@@ -1,5 +1,5 @@
 <footer class="ar-author-footer" data-ar-engagement data-resource-id="{$_modx->resource.id|escape}" aria-label="Автор и действия со статьёй">
-    <div class="ar-author"><span class="ar-author-avatar" aria-hidden="true">ЕВ</span><div><span class="ar-author-label">Автор статьи</span><strong>Евгений Вичканов</strong></div></div>
+    <div class="ar-author"><span class="ar-author-avatar" aria-hidden="true">ЕВ</span><div><span class="ar-author-label">{if $authorLabel?}{$authorLabel|escape}{else}Автор статьи{/if}</span><strong>Евгений Вичканов</strong></div></div>
     <div class="ar-article-actions">
         <span class="ar-views" title="Просмотры в этом браузере"><svg viewBox="0 0 24 24" width="21" height="21" fill="none" stroke="currentColor" stroke-width="1.65" aria-hidden="true"><path d="M2 12s3.6-6 10-6 10 6 10 6-3.6 6-10 6S2 12 2 12Z"/><circle cx="12" cy="12" r="2.5"/></svg><span data-ar-views>—</span><span class="ar-sr-only"> просмотров в этом браузере</span></span>
         <button type="button" class="ar-like" data-ar-like aria-pressed="false" aria-label="Нравится" disabled><svg viewBox="0 0 24 24" width="21" height="21" fill="none" stroke="currentColor" stroke-width="1.65" aria-hidden="true"><path d="M20.8 8.6c0 4.2-8.8 9.7-8.8 9.7S3.2 12.8 3.2 8.6a4.7 4.7 0 0 1 8.8-2.3 4.7 4.7 0 0 1 8.8 2.3Z"/></svg><span data-ar-like-count>—</span></button>

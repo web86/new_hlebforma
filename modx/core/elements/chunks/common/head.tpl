@@ -23,7 +23,7 @@
 <link rel="stylesheet" href="/assets/hlebforma/css/site.css?v=0.1.0">
 <link rel="stylesheet" href="/assets/hlebforma/shared/mobile-comfort.css?v=0.1.0">
 <link rel="stylesheet" href="/assets/hlebforma/shared/connections.css?v=0.1.0">
-<link rel="stylesheet" href="/assets/hlebforma/shared/recipes.css?v=0.1.0">
+<link rel="stylesheet" href="/assets/hlebforma/shared/recipes.css?v=0.11.0">
 <link rel="stylesheet" href="/assets/hlebforma/css/compare.css?v=0.3.1">
 <link rel="stylesheet" href="/assets/hlebforma/css/cart.css?v=0.4.0">
 <link rel="stylesheet" href="/assets/hlebforma/css/notifications.css?v=0.7.2">

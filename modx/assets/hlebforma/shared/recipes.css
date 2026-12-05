@@ -82,8 +82,8 @@
 @media(prefers-reduced-motion:reduce){.rc-thumb img{transition:none}}
 @media print{
  body:has(.rc-detail){background:#fff!important;padding:0!important;color:#000}
- body:has(.rc-detail)>*:not(#app){display:none!important}
- body:has(.rc-detail) #app{padding:0!important;min-height:0}
+ body:has(.rc-detail)>*:not(main){display:none!important}
+ body:has(.rc-detail) main{padding:0!important;min-height:0} body:has(.rc-detail) main>*:not(.rc-detail){display:none!important}
  .rc-detail .rc-hero{min-height:0!important;height:auto!important;display:block!important;background:none!important;color:#000!important}
  .rc-detail .rc-hero:after,.rc-detail .rc-hero img,.rc-detail .breadcrumb,.rc-detail .rc-tabs,.rc-detail .rc-preview,.rc-detail .rc-basket,.rc-detail .rc-scale-actions,.rc-detail .rc-print,.rc-detail .rc-small[data-rc-scale-status]{display:none!important}
  .rc-detail .rc-hero .ar-journal-inner{padding:0!important;width:100%}
@@ -115,3 +115,22 @@
 .header .nav .editorial-submenu a,.nav .editorial-submenu a{display:block;padding:12px 13px;border-radius:5px;font-size:14px;line-height:1.4;white-space:nowrap}
 .editorial-submenu a:hover,.editorial-submenu a:focus-visible{background:#f8f3eb;color:#965326}
 @media(prefers-reduced-motion:reduce){.editorial-nav-trigger svg{transition:none}}
+
+/* MODX editor content and native layout. */
+.hf-rc-steps{font-size:16px;line-height:1.65;min-width:0;overflow-wrap:anywhere}
+.hf-rc-steps section{margin:0 0 24px}
+.hf-rc-steps h2{font-size:21px;margin:0 0 8px}
+.hf-rc-steps p{margin:0 0 12px;color:#594c41}
+.hf-rc-steps img{max-width:100%;height:auto;border-radius:8px}
+.hf-rc-steps a{text-decoration:underline;text-underline-offset:3px}
+.hf-rc-steps h2:has(input:checked) strong{text-decoration:line-through;color:var(--rc-muted)}
+.rc-detail .rc-step-title{min-height:30px}
+.rc-detail .rc-ingredients .rc-percent{line-height:1.5}
+.rc-detail .ar-author-footer{margin-top:22px}
+@media print{
+ .rc-detail .ar-author-footer,.rc-detail .rc-demo,.rc-detail .rc-ingredients input[type=checkbox],.rc-detail .rc-step-title input{display:none!important}
+ .rc-detail .hf-rc-steps section{break-inside:avoid}
+ .rc-detail .rc-ingredient-list label{display:flex;justify-content:space-between}
+ .rc-detail .rc-ingredient-list label:has(input:checked) span,.rc-detail .hf-rc-steps h2:has(input:checked) strong{text-decoration:none;color:#000}
+ .rc-detail .rc-main{max-width:none!important}
+}
