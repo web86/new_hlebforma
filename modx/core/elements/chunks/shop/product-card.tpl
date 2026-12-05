@@ -87,7 +87,7 @@
                 {if $product.old_price > $product.price}<del class="old-price" aria-label="Прежняя цена">{$product.old_price_formatted|escape}</del>{/if}
                 <strong class="price">{$product.price_formatted|escape}</strong>
             </div>
-            <button class="buy" type="button" disabled title="Корзина пока не подключена">В корзину ↗</button>
+            <button class="buy" type="button" data-hf-cart-add="{$product.id|escape}" data-hf-cart-product-url="{$productUrl|escape}" disabled>В корзину ↗</button>
         </div>
     </div>
 </article>

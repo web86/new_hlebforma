@@ -17,13 +17,16 @@
         </div>
         <div class="pdp-buy">
             <div class="pdp-qty" aria-label="Количество товара">
-                <button type="button" disabled aria-label="Уменьшить количество">−</button>
-                <input type="number" min="1" value="1" disabled aria-label="Количество">
-                <button type="button" disabled aria-label="Увеличить количество">+</button>
+                <button type="button" data-hf-pdp-step="-1" disabled aria-label="Уменьшить количество">−</button>
+                <input id="hf-product-quantity" type="number" min="1" step="1" value="1" inputmode="numeric" data-hf-pdp-qty disabled aria-label="Количество">
+                <button type="button" data-hf-pdp-step="1" disabled aria-label="Увеличить количество">+</button>
             </div>
-            <button class="button button-dark pdp-add" type="button" disabled>В корзину</button>
+            <button class="button button-dark pdp-add" type="button" data-hf-cart-add="{$product.id|escape}" data-hf-cart-product-url="{$productUrl|escape}" data-hf-cart-use-qty disabled>В корзину</button>
         </div>
-        <p class="pdp-purchase-note">Онлайн-заказ будет доступен после подключения корзины.</p>
+        <div class="hf-pdp-sticky-cart" data-hf-pdp-sticky data-hf-unit-price="{$product.price|escape}" hidden>
+            <div><strong data-hf-pdp-preview>{$product.price_formatted|escape}</strong><small data-hf-pdp-count>за 1 шт.</small></div>
+            <button class="button button-dark" type="button" data-hf-cart-add="{$product.id|escape}" data-hf-cart-product-url="{$productUrl|escape}" data-hf-cart-use-qty disabled>В корзину</button>
+        </div>
     {else}
         <div class="detail-price"><span>Цена уточняется</span></div>
     {/if}

@@ -42,7 +42,7 @@ if(header){
 }
 const toast=$('#toast');
 let timer;
-document.querySelectorAll('.header-actions [data-action]:not([data-action="menu"]):not([data-action="compare"])').forEach(button=>{
+document.querySelectorAll('.header-actions [data-action]:not([data-action="menu"]):not([data-action="compare"]):not([data-action="cart"])').forEach(button=>{
   button.addEventListener('click',()=>{
     if(!toast)return;
     toast.textContent='Эта функция будет доступна после подключения магазина.';
