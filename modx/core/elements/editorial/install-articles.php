@@ -31,11 +31,20 @@ use MODX\Revolution\modDocument;
 function out(string $s): void { echo $s . PHP_EOL; }
 function getOrCreate($modx, string $class, array $criteria, array $values, bool $apply) {
     $object = $modx->getObject($class, $criteria);
-    if ($object) { out('EXISTS ' . json_encode($criteria, JSON_UNESCAPED_UNICODE)); return $object; }
+    if ($object) {
+        // Refuse to attach editorial TVs to an unrelated same-name template.
+        $field = $class === modTemplate::class ? 'content' : ($class === modSnippet::class ? 'snippet' : ($class === modTemplateVar::class ? 'type' : ''));
+        if ($field !== '' && trim((string)$object->get($field)) !== trim((string)$values[$field])) {
+            throw new RuntimeException('Existing object differs; inspect manually: ' . json_encode($criteria));
+        }
+        out('EXISTS ' . json_encode($criteria, JSON_UNESCAPED_UNICODE));
+        return $object;
+    }
     out(($apply ? 'CREATE ' : 'PLAN ') . json_encode($criteria, JSON_UNESCAPED_UNICODE));
     if (!$apply) return null;
     $object = $modx->newObject($class);
-    $object->fromArray($criteria + $values);
+    // modTemplateVarTemplate has a non-generated composite primary key.
+    $object->fromArray($criteria + $values, '', $class === modTemplateVarTemplate::class);
     if (!$object->save()) throw new RuntimeException('Could not save ' . json_encode($criteria));
     return $object;
 }
