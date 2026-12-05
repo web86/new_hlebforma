@@ -55,20 +55,5 @@ for(const root of $$('[data-hf-article]')){
     slider.addEventListener('touchend',e=>{if(!touch)return;const t=touch;touch=null;if(!e.changedTouches.length)return;const dx=e.changedTouches[0].clientX-t.x,dy=e.changedTouches[0].clientY-t.y;if(Math.abs(dx)>45&&Math.abs(dx)>Math.abs(dy)*1.4){if(e.cancelable)e.preventDefault();const dir=dx<0?1:-1;show(active+dir,dir,true);start();}},{passive:false});
     slider.addEventListener('touchcancel',()=>{touch=null;},{passive:true});start();
   }
-  const engagement=$('[data-ar-engagement]',root);
-  if(!engagement)continue;
-  const key='hf.article.engagement.v1:'+engagement.dataset.resourceId,views=$('[data-ar-views]',engagement),like=$('[data-ar-like]',engagement),count=$('[data-ar-like-count]',engagement),share=$('[data-ar-share]',engagement),fallback=$('[data-ar-share-fallback]',engagement),copyStatus=$('[data-ar-share-status]',engagement);
-  let state={views:0,liked:false},available=true;
-  function load(){try{const p=JSON.parse(localStorage.getItem(key)||'{}');state={views:Number.isSafeInteger(p.views)&&p.views>=0?p.views:0,liked:p.liked===true};}catch(e){available=false;}}
-  function save(){try{localStorage.setItem(key,JSON.stringify(state));}catch(e){available=false;}}
-  function sync(){views.textContent=available?state.views.toLocaleString('ru-RU'):'—';count.textContent=available?(state.liked?'1':'0'):'—';like.setAttribute('aria-pressed',String(available&&state.liked));like.disabled=!available;}
-  load();if(available){state.views=Math.min(Number.MAX_SAFE_INTEGER,state.views+1);save();}sync();share.disabled=false;
-  like.addEventListener('click',()=>{load();if(available){state.liked=!state.liked;save();}sync();});
-  share.addEventListener('click',async()=>{
-    const url=location.origin+location.pathname;fallback.hidden=true;copyStatus.textContent='';
-    if(typeof navigator.share==='function'){try{await navigator.share({title:document.title,url});return;}catch(e){if(e.name==='AbortError')return;}}
-    try{if(navigator.clipboard?.writeText){await navigator.clipboard.writeText(url);if(!window.hfNotify?.('Ссылка скопирована','success'))copyStatus.textContent='Ссылка скопирована';return;}}catch(e){}
-    fallback.hidden=false;const input=$('[data-ar-share-url]',fallback);input.value=url;input.focus();input.select();copyStatus.textContent='Скопируйте ссылку вручную.';
-  });
 }
 })();
