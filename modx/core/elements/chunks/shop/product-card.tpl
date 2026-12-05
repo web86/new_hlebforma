@@ -1,6 +1,7 @@
 {* MiniShop3 1.15.0-beta1: includeOptions returns arrays of values. *}
 {set $productUrl = $id | url : ['scheme' => 'full']}
 {set $photo = ''}
+{set $hasPhoto = 1}
 {if $medium?}
     {set $photo = $medium}
 {elseif $image?}
@@ -9,40 +10,47 @@
     {set $photo = $thumb}
 {else}
     {set $photo = '/assets/components/minishop3/img/web/ms3_small.png'}
+    {set $hasPhoto = 0}
 {/if}
 
 {* Illustrative bread by explicitly selected shape; never hide the sole product image. *}
 {set $bread = ''}
-{if $shape[0]? && ($medium? || $image? || $thumb?)}
-    {set $shapeName = $shape[0]}
-    {if $shapeName == 'Круглая' || $shapeName == 'round'}
-        {set $bread = 'round'}
-    {elseif $shapeName == 'Овальная' || $shapeName == 'oval'}
-        {set $bread = 'oval'}
-    {elseif $shapeName == 'Багетная' || $shapeName == 'baguette'}
-        {set $bread = 'baguette'}
-    {elseif $shapeName == 'Круглая с отверстием' || $shapeName == 'ring'}
-        {set $bread = 'ring'}
-    {elseif $shapeName == 'Прямоугольная' || $shapeName == 'rectangle'}
-        {set $bread = 'rectangle'}
-    {elseif $shapeName == 'Квадратная' || $shapeName == 'square'}
-        {set $bread = 'square'}
-    {elseif $shapeName == 'Треугольная' || $shapeName == 'triangle'}
-        {set $bread = 'triangle'}
-    {elseif $shapeName == 'Сердце' || $shapeName == 'heart'}
-        {set $bread = 'heart'}
-    {elseif $shapeName == 'Ромб' || $shapeName == 'diamond'}
-        {set $bread = 'diamond'}
+{if $hasPhoto}
+    {if $shape[0]?}
+        {set $shapeName = $shape[0]}
+        {if $shapeName == 'Круглая' || $shapeName == 'round'}
+            {set $bread = 'round'}
+        {elseif $shapeName == 'Овальная' || $shapeName == 'oval'}
+            {set $bread = 'oval'}
+        {elseif $shapeName == 'Багетная' || $shapeName == 'baguette'}
+            {set $bread = 'baguette'}
+        {elseif $shapeName == 'Круглая с отверстием' || $shapeName == 'ring'}
+            {set $bread = 'ring'}
+        {elseif $shapeName == 'Прямоугольная' || $shapeName == 'rectangle'}
+            {set $bread = 'rectangle'}
+        {elseif $shapeName == 'Квадратная' || $shapeName == 'square'}
+            {set $bread = 'square'}
+        {elseif $shapeName == 'Треугольная' || $shapeName == 'triangle'}
+            {set $bread = 'triangle'}
+        {elseif $shapeName == 'Сердце' || $shapeName == 'heart'}
+            {set $bread = 'heart'}
+        {elseif $shapeName == 'Ромб' || $shapeName == 'diamond'}
+            {set $bread = 'diamond'}
+        {/if}
     {/if}
 {/if}
 
 {set $min = 0}
 {set $max = 0}
-{if $dough_min[0]? && $dough_min[0] > 0}
-    {set $min = $dough_min[0]}
+{if $dough_min[0]?}
+    {if $dough_min[0] > 0}
+        {set $min = $dough_min[0]}
+    {/if}
 {/if}
-{if $dough_max[0]? && $dough_max[0] > 0}
-    {set $max = $dough_max[0]}
+{if $dough_max[0]?}
+    {if $dough_max[0] > 0}
+        {set $max = $dough_max[0]}
+    {/if}
 {/if}
 
 <article class="product-card v3-card" data-id="{$id}">
