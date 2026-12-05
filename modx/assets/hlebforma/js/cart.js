@@ -258,6 +258,14 @@ function start(){
   if(started||!nativeClient())return;
   started=true;refresh();
 }
+// Favorites renders current catalog cards after the initial cart bootstrap.
+document.addEventListener('hf:favorites-rendered',()=>{
+  document.querySelectorAll('[data-hf-cart-add]').forEach(button=>{
+    const id=Number(button.dataset.hfCartAdd),url=sameOrigin(button.dataset.hfCartProductUrl||'');
+    if(id>0&&url)productUrls.set(id,url);
+  });
+  syncControls();
+});
 document.addEventListener('ms3:ready',start);
 document.addEventListener('DOMContentLoaded',start);
 window.addEventListener('pageshow',e=>{if(e.persisted&&nativeClient()&&!busy)refresh();});

@@ -1,0 +1,30 @@
+
+/* Shared wishlist controls and catalog-style page. */
+.hf-fav-toggle svg{flex:none;pointer-events:none}
+.hf-fav-toggle[aria-pressed=true] svg{fill:#b85d36;stroke:#b85d36}
+.hf-fav-toggle[aria-pressed=true]{color:#a6502d}
+.v3-card .wish.hf-fav-toggle{width:38px;height:38px;display:grid;place-items:center;box-shadow:0 2px 8px #49301e10}
+.v3-card .wish.hf-fav-toggle:hover:not(:disabled){background:#f7ebe0;color:#a6502d}
+.hf-fav-pdp{display:inline-flex;align-items:center;justify-content:center;gap:8px}
+.hf-fav-link{position:relative}
+.mobile-sidebar-nav [data-hf-fav-count]:not([hidden]){display:inline-grid;place-items:center;margin-left:8px;min-width:23px;height:23px;padding:0 5px;border-radius:20px;background:#edd8c3;font-size:12px;font-weight:700}
+.hf-favorites{padding-top:18px;padding-bottom:55px;min-height:53vh}
+.hf-fav-heading{display:flex;align-items:flex-end;justify-content:space-between;gap:20px;margin:0 0 24px}
+.hf-fav-heading h1{margin:0 0 8px}
+.hf-fav-heading p,.hf-fav-toolbar p{color:#78675a;margin:0}
+.hf-fav-toolbar{display:flex;flex-wrap:wrap;gap:10px 22px;justify-content:space-between;align-items:center;margin-bottom:16px;font-size:14px}
+.hf-fav-toolbar>[data-hf-fav-total]{font-weight:650}
+.hf-fav-state{margin:15px 0;color:#726151}
+.hf-fav-state.is-error{padding:13px;border:1px solid #e9bbb2;background:#fae6e1;color:#77362d;border-radius:8px}
+.hf-fav-empty{display:grid;justify-items:center;text-align:center;padding:48px 20px;background:linear-gradient(135deg,#f2e6d8,#fbf6ef);border-radius:14px;border:1px solid #e1d2c3;gap:14px}
+.hf-fav-empty svg{width:44px;height:44px;stroke:#a96031}
+.hf-fav-empty h2,.hf-fav-empty p{margin:0}
+.hf-fav-empty p{max-width:420px;color:#746252}
+.hf-fav-grid{grid-template-columns:repeat(4,minmax(0,1fr))}
+.hf-fav-more{text-align:center;margin:22px 0 0}
+.hf-fav-unavailable-visual{display:grid!important;place-items:center;background:#efe4d8;min-height:180px}
+.hf-fav-unavailable-visual svg{width:44px;height:44px;color:#ad9277}
+.hf-fav-unavailable .hf-fav-remove{font-size:13px;width:100%;margin-top:12px}
+.hf-favorites [hidden],.hf-fav-link [hidden],.mobile-sidebar-nav [data-hf-fav-count][hidden]{display:none!important}
+@media(max-width:1000px){.hf-fav-grid{grid-template-columns:repeat(3,minmax(0,1fr))}}
+@media(max-width:680px){.hf-favorites{padding-bottom:32px}.hf-fav-heading{display:grid;gap:10px;margin-bottom:17px}.hf-fav-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}.hf-fav-toolbar{font-size:13px}.hf-fav-empty{padding:33px 15px}.v3-card .wish.hf-fav-toggle{width:40px;height:40px}}

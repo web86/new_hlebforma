@@ -63,7 +63,7 @@
     {if $product.height[0]?}{set $catHeight = $product.height[0]}{/if}
 {/if}
 <article class="product-card v3-card" data-id="{$product.id}"{if $catalogMode?} data-cat-card data-cat-name="{$product.pagetitle|escape}" data-cat-sku="{$product.article|escape}" data-cat-shape="{$catShape|escape}" data-cat-min="{$min|escape}" data-cat-max="{$max|escape}" data-cat-price="{$product.price|escape}" data-cat-old-price="{$product.old_price|escape}"{/if}>
-    <button class="wish" type="button" disabled aria-label="Избранное пока недоступно">♡</button>
+    {if 'hf_favorites_enabled' | option}<button class="wish hf-fav-toggle" type="button" data-hf-fav-id="{$product.id|escape}" aria-pressed="false" aria-label="Добавить в избранное" disabled><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20.3 4.8a5.4 5.4 0 0 0-7.7 0L12 5.5l-.6-.7a5.4 5.4 0 1 0-7.7 7.6L12 21l8.3-8.6a5.4 5.4 0 0 0 0-7.6Z"/></svg></button>{else}<button class="wish" type="button" disabled aria-label="Избранное пока недоступно">♡</button>{/if}
     <a class="v3-visual" href="{$productUrl|escape}">
         <img class="{if $breadPhoto}basket-shot{else}product-shot{/if}" src="{$photo|escape}" alt="{$product.pagetitle|escape}" loading="lazy" decoding="async">
         {if $breadPhoto}

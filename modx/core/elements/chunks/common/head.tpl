@@ -27,3 +27,4 @@
 <link rel="stylesheet" href="/assets/hlebforma/css/compare.css?v=0.3.1">
 <link rel="stylesheet" href="/assets/hlebforma/css/cart.css?v=0.4.0">
 <link rel="stylesheet" href="/assets/hlebforma/css/notifications.css?v=0.7.2">
+{if 'hf_favorites_enabled' | option}<link rel="stylesheet" href="/assets/hlebforma/css/favorites.css?v=0.8.0">{/if}
