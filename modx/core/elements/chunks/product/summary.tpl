@@ -3,8 +3,8 @@
         <p class="pdp-kicker">{if $categoryName}{$categoryName|escape}{/if}{if $product.article}{if $categoryName} · {/if}Артикул {$product.article|escape}{/if}</p>
     {/if}
     <h1>{$product.pagetitle|escape}</h1>
-    {if $capacity || $sizeText}
-        <div class="detail-badges">{if $capacity}<span class="meta-pill">{$capacity|escape} теста</span>{/if}{if $sizeText}<span class="meta-pill">{$sizeText|escape}</span>{/if}</div>
+    {if $capacity}
+        <div class="detail-badges"><span class="meta-pill">{$capacity|escape} теста</span></div>
     {/if}
     {if $product.introtext}<p class="pdp-intro">{$product.introtext|escape}</p>{/if}
     {if $product.price > 0}
@@ -38,17 +38,20 @@
     </div>
     {include 'file:chunks/product/share.tpl' product=$product productUrl=$productUrl}
     <div class="pdp-quick-info">
+        {if $product.material[0]?}
+            {if $product.material[0] == 'Да'}
+                <div data-hf-rattan="yes"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 19C3 8 12 4 21 3c0 10-6 18-16 16ZM5 19l10-10"/></svg><span>Натуральный ротанг</span></div>
+            {elseif $product.material[0] == 'Нет'}
+                <span data-hf-rattan="no" hidden></span>
+            {/if}
+        {/if}
         <div><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><path d="M2 5h13v12H2zM15 9h4l3 4v4h-7"/><circle cx="6" cy="18" r="2" fill="white"/><circle cx="18" cy="18" r="2" fill="white"/></svg><span>Доставка и оплата · <a href="#contacts">Уточнить условия</a></span></div>
     </div>
     <h2 class="pdp-spec-title">Характеристики</h2>
     <dl class="detail-features">
         {if $capacity}<div><dt>Вес теста до выпечки</dt><dd>{$capacity|escape}</dd></div>{/if}
         {if $product.shape[0]?}<div><dt>Форма</dt><dd>{$product.shape[0]|escape}</dd></div>{/if}
-        {if $product.material[0]?}<div><dt>Материал</dt><dd>{$product.material[0]|escape}</dd></div>{/if}
-        {if $product.diameter[0]?}<div><dt>Диаметр</dt><dd>{$product.diameter[0]|escape} см</dd></div>{/if}
-        {if $product.length[0]?}<div><dt>Длина</dt><dd>{$product.length[0]|escape} см</dd></div>{/if}
-        {if $product.width[0]?}<div><dt>Ширина</dt><dd>{$product.width[0]|escape} см</dd></div>{/if}
-        {if $product.height[0]?}<div><dt>Высота</dt><dd>{$product.height[0]|escape} см</dd></div>{/if}
+        {if $sizeText}<div><dt>Размеры</dt><dd>{$sizeText|escape}</dd></div>{/if}
         {if $product.pattern[0]?}<div><dt>Рисунок</dt><dd>{$product.pattern[0]|escape}</dd></div>{/if}
         {if $product.article?}<div><dt>Артикул</dt><dd>{$product.article|escape}</dd></div>{/if}
         {if $product.made_in?}<div><dt>Страна производства</dt><dd>{$product.made_in|escape}</dd></div>{/if}

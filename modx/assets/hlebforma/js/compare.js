@@ -2,13 +2,24 @@
 (function(){
 'use strict';
 const KEY='hf.compare.v1',MAX=4;
-const fields=['Вес теста до выпечки','Форма','Материал','Диаметр','Длина','Ширина','Высота','Рисунок','Артикул','Страна производства'];
+const fields=['Вес теста до выпечки','Форма','Натуральный ротанг','Материал','Размеры','Рисунок','Артикул','Страна производства'];
+const legacySizes=[['Диаметр','Ø'],['Длина','Д'],['Ширина','Ш'],['Высота','В']];
 const safeUrl=value=>{try{const u=new URL(String(value),location.origin);return u.origin===location.origin&&/^https?:$/.test(u.protocol)?u.href:'';}catch(e){return '';}};
 const clean=value=>String(value??'').slice(0,350);
 function normalize(raw){
   if(!raw||typeof raw!=='object'||!/^\d+$/.test(String(raw.id)))return null;
   const url=safeUrl(raw.url);if(!url)return null;
   const specs={};for(const f of fields)if(raw.specs&&typeof raw.specs[f]==='string')specs[f]=clean(raw.specs[f]);
+  // Keep previously selected products compatible with the compact specification row.
+  if(!specs['Размеры']&&raw.specs){
+    const parts=legacySizes.filter(([key])=>typeof raw.specs[key]==='string'&&raw.specs[key].trim()).map(([key,prefix])=>prefix+' '+clean(raw.specs[key]).trim());
+    if(parts.length)specs['Размеры']=parts.join(' · ');
+  }
+  const oldMaterial=specs['Материал']?.trim().toLowerCase();
+  if(oldMaterial==='да'||oldMaterial==='нет'||oldMaterial==='натуральный ротанг'){
+    if(!specs['Натуральный ротанг'])specs['Натуральный ротанг']=oldMaterial==='нет'?'Нет':'Да';
+    delete specs['Материал'];
+  }
   return {id:String(raw.id),url,title:clean(raw.title),photo:raw.photo?safeUrl(raw.photo):'',price:clean(raw.price),specs};
 }
 let selected=[];
@@ -31,6 +42,8 @@ if(add){
     const key=row.querySelector('dt')?.textContent.trim(),value=row.querySelector('dd')?.textContent.trim();
     if(fields.includes(key)&&value)specs[key]=value;
   });
+  const rattan=root.querySelector('[data-hf-rattan]')?.dataset.hfRattan;
+  if(rattan==='yes'||rattan==='no')specs['Натуральный ротанг']=rattan==='yes'?'Да':'Нет';
   const photo=root.querySelector('[data-pdp-thumb] img')?.getAttribute('src')||root.querySelector('[data-pdp-image]')?.getAttribute('src')||'';
   current=normalize({id:add.dataset.productId,url:add.dataset.productUrl,title:add.dataset.productTitle,photo,price:root.querySelector('.detail-price > span')?.textContent.trim()||'',specs});
   if(current){
