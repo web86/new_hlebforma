@@ -47,7 +47,22 @@
     {/if}
 {/if}
 
-<article class="product-card v3-card" data-id="{$product.id}">
+{* Catalogue extras are opt-in; homepage markup and behavior remain unchanged. *}
+{if $catalogMode?}
+    {set $catShape = ''}
+    {if $product.shape[0]?}
+        {set $catShape = $product.shape[0]}
+    {/if}
+    {set $catDiameter = ''}
+    {set $catLength = ''}
+    {set $catWidth = ''}
+    {set $catHeight = ''}
+    {if $product.diameter[0]?}{set $catDiameter = $product.diameter[0]}{/if}
+    {if $product.length[0]?}{set $catLength = $product.length[0]}{/if}
+    {if $product.width[0]?}{set $catWidth = $product.width[0]}{/if}
+    {if $product.height[0]?}{set $catHeight = $product.height[0]}{/if}
+{/if}
+<article class="product-card v3-card" data-id="{$product.id}"{if $catalogMode?} data-cat-card data-cat-name="{$product.pagetitle|escape}" data-cat-sku="{$product.article|escape}" data-cat-shape="{$catShape|escape}" data-cat-min="{$min|escape}" data-cat-max="{$max|escape}" data-cat-price="{$product.price|escape}" data-cat-old-price="{$product.old_price|escape}"{/if}>
     <button class="wish" type="button" disabled aria-label="Избранное пока недоступно">♡</button>
     <a class="v3-visual" href="{$productUrl|escape}">
         <img class="{if $breadPhoto}basket-shot{else}product-shot{/if}" src="{$photo|escape}" alt="{$product.pagetitle|escape}" loading="lazy" decoding="async">
@@ -57,8 +72,16 @@
         {/if}
     </a>
     <div class="v3-product-body">
+        {if $catalogMode?}
+            {if $product.article?}<span class="sku">{$product.article|escape}</span>{/if}
+        {/if}
         <h3><a href="{$productUrl|escape}">{$product.pagetitle|escape}</a></h3>
         <p class="spec">{if $min > 0 && $max > $min}Для {$min|escape}–{$max|escape} г теста{elseif $min > 0 && $max == $min}Для {$min|escape} г теста{elseif $min > 0 && $max == 0}От {$min|escape} г теста{elseif $max > 0 && $min == 0}До {$max|escape} г теста{else}Вместимость уточняется{/if}</p>
+        {if $catalogMode?}
+            {if $catDiameter || $catLength || $catWidth || $catHeight}
+                <p class="cat-dimensions">{if $catDiameter}Ø {$catDiameter|escape} см{/if}{if $catLength}{if $catDiameter} · {/if}Д {$catLength|escape} см{/if}{if $catWidth}{if $catDiameter || $catLength} · {/if}Ш {$catWidth|escape} см{/if}{if $catHeight}{if $catDiameter || $catLength || $catWidth} · {/if}В {$catHeight|escape} см{/if}</p>
+            {/if}
+        {/if}
         <div class="v3-buy">
             <div class="v3-prices{if $product.old_price > $product.price} on-sale{/if}">
                 {if $product.old_price > $product.price}<del class="old-price" aria-label="Прежняя цена">{$product.old_price_formatted|escape}</del>{/if}
