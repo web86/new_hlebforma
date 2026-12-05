@@ -33,7 +33,11 @@
             <div class="hf-ac-or"><span>или</span></div>
             {if 'hf_yandex_auth_enabled' | option}
                 <a class="hf-ac-yandex-button" href="/auth/yandex/callback/?hf_action=start" data-hf-yandex-login aria-describedby="hf-ac-yandex-note"><span class="hf-ac-yandex-mark" aria-hidden="true">Я</span> Войти через Яндекс</a>
-                <p id="hf-ac-yandex-note" class="hf-ac-hint">Для первого входа привяжите Яндекс ID в разделе «Мои данные».</p>
+                {if 'hf_yandex_signup_enabled' | option}
+                    <p id="hf-ac-yandex-note" class="hf-ac-hint">Новый покупатель? Создадим аккаунт без пароля после подтверждения email.</p>
+                {else}
+                    <p id="hf-ac-yandex-note" class="hf-ac-hint">Для первого входа привяжите Яндекс ID в разделе «Мои данные».</p>
+                {/if}
             {else}
                 <button class="hf-ac-yandex-button" type="button" disabled aria-describedby="hf-ac-yandex-note"><span class="hf-ac-yandex-mark" aria-hidden="true">Я</span> Войти через Яндекс</button>
                 <p id="hf-ac-yandex-note" class="hf-ac-hint">Будет доступно после подключения Яндекс ID.</p>
