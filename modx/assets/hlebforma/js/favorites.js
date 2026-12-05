@@ -18,7 +18,7 @@ function saveGuest(ids){
   catch(e){storageOK=false;return false;}
 }
 const notify=(s,t='success')=>window.hfNotify?.(s,t);
-let ids=[],auth=false,csrf='',ready=false,busy=false,shown=0,generation=0,mergePending=false;
+let ids=[],auth=false,csrf='',ready=false,busy=false,shown=0,generation=0,mergePending=false,initError='';
 const idOf=b=>Number(b.dataset.hfFavId);
 function node(tag,text,cls){const e=document.createElement(tag);if(text!==undefined)e.textContent=text;if(cls)e.className=cls;return e;}
 function heart(){
@@ -30,11 +30,14 @@ function update(){
   const selected=new Set(ids);
   for(const b of document.querySelectorAll('[data-hf-fav-id]')){
     const on=ready&&selected.has(idOf(b));
-    b.disabled=!ready||busy;
+    // After a failed initialization, the next click retries the authoritative state.
+    // No account or guest mutation is allowed before successful initialization.
+    b.disabled=busy||(!ready&&!initError);
     b.classList.toggle('active',on);
     b.setAttribute('aria-pressed',String(on));
-    b.setAttribute('aria-label',on?'Убрать из избранного':'Добавить в избранное');
-    b.title=on?'Убрать из избранного':'Добавить в избранное';
+    const labelText=!ready&&initError?'Повторить подключение избранного':on?'Убрать из избранного':'Добавить в избранное';
+    b.setAttribute('aria-label',labelText);
+    b.title=labelText;
     const label=b.querySelector('[data-hf-fav-label]');if(label)label.textContent=on?'В избранном':'В избранное';
   }
   for(const b of document.querySelectorAll('[data-hf-fav-count]')){
@@ -51,15 +54,27 @@ function update(){
 async function request(url=API,body=null){
   const opt={credentials:'same-origin',cache:'no-store',headers:{Accept:'application/json'},redirect:'error'};
   if(body){opt.method='POST';opt.headers['Content-Type']='application/json';opt.headers['X-HF-Favorites-CSRF']=csrf;opt.body=JSON.stringify(body);}
-  const r=await fetch(url,opt);
-  const d=await r.json().catch(()=>null);
-  if(!r.ok||d?.success!==true)throw Error(typeof d?.message==='string'?d.message:'Не удалось загрузить избранное.');
-  return d;
+  const controller=new AbortController();
+  opt.signal=controller.signal;
+  const timer=setTimeout(()=>controller.abort(),12000);
+  try{
+    const r=await fetch(url,opt);
+    const d=await r.json().catch(()=>null);
+    if(!r.ok||d?.success!==true){
+      const message=typeof d?.message==='string'&&d.message.trim()&&d.message.length<=350?d.message:'API избранного вернул некорректный ответ.';
+      throw Error(message+' (HTTP '+r.status+')');
+    }
+    return d;
+  }catch(e){
+    if(controller.signal.aborted)throw Error('API избранного не отвечает. Повторите попытку.');
+    if(e instanceof TypeError)throw Error('Не удалось подключиться к /favorites-api/. Проверьте доступность адреса и отсутствие перенаправления.');
+    throw e;
+  }finally{clearTimeout(timer);}
 }
 function applyState(d){
   if(typeof d.authenticated!=='boolean'||!Array.isArray(d.ids)||d.limit!==MAX||d.ids.some(x=>!validId(x))||d.ids.length>MAX||
     (d.authenticated&&(typeof d.csrf!=='string'||!/^[a-f0-9]{64}$/.test(d.csrf))))throw Error('Некорректный ответ избранного.');
-  auth=d.authenticated;csrf=auth?d.csrf:'';ids=auth?normalize(d.ids):guest();ready=true;
+  auth=d.authenticated;csrf=auth?d.csrf:'';ids=auth?normalize(d.ids):guest();ready=true;initError='';
 }
 function safeUrl(v){
   if(typeof v!=='string'||!v.trim())return '';
@@ -116,7 +131,7 @@ async function render(reset=true){
   const version=++generation;
   if(reset){grid.replaceChildren();shown=0;}
   more.hidden=true;retry.hidden=!mergePending;empty.hidden=!ready||ids.length>0;
-  if(!ready){status('Не удалось загрузить избранное.',true);retry.hidden=false;return;}
+  if(!ready){status(initError||'Не удалось загрузить избранное.',true);retry.hidden=false;return;}
   if(!ids.length){status();return;}
   const batch=ids.slice(shown,shown+PAGE);
   if(!batch.length){status();return;}
@@ -151,7 +166,15 @@ async function refresh(){
   busy=true;update();
   const oldIds=ids.join(','),oldAuth=auth,wasReady=ready;
   try{applyState(await request());await merge();}
-  catch(e){ready=false;auth=false;csrf='';ids=[];mergePending=false;if(root)status(e.message||'Избранное недоступно.',true);}
+  catch(e){
+    const previousError=initError;
+    ready=false;auth=false;csrf='';ids=[];mergePending=false;
+    initError=e.message||'Избранное недоступно.';
+    if(root)status(initError,true);
+    if(initError!==previousError)notify(initError,'error');
+    // Only a sanitized diagnostic, never cookies, response bodies or account data.
+    console.warn('[Hleb-Forma favorites] initialization failed:',initError);
+  }
   finally{
     busy=false;update();
     if(root&&(!wasReady||!ready||oldAuth!==auth||oldIds!==ids.join(',')||!shown))await render(true);
@@ -159,7 +182,13 @@ async function refresh(){
   }
 }
 async function toggle(b){
-  const id=idOf(b);if(!validId(id)||!ready||busy)return;
+  const id=idOf(b);if(!validId(id)||busy)return;
+  if(!ready){
+    // Retry only; do not infer or replay an add/remove while the account state is unknown.
+    await refresh();
+    if(!ready)notify(initError||'Избранное недоступно.','error');
+    return;
+  }
   busy=true;update();
   const on=ids.includes(id);
   try{
@@ -176,7 +205,7 @@ async function toggle(b){
     notify(e.message||'Не удалось изменить избранное.','error');
     if(auth){
       // No replay of an uncertain write; re-read the server state.
-      try{applyState(await request());}catch(_){ready=false;auth=false;csrf='';ids=[];}
+      try{applyState(await request());}catch(err){ready=false;auth=false;csrf='';ids=[];initError=err.message||'Не удалось обновить избранное.';}
     }
   }finally{busy=false;update();if(root)await render(true);}
 }
