@@ -2,7 +2,7 @@
 
 {block 'head'}
     {parent}
-    <link rel="stylesheet" href="/assets/hlebforma/css/product.css?v=0.3.1">
+    <link rel="stylesheet" href="/assets/hlebforma/css/product.css?v=0.3.2">
 {/block}
 
 {block 'content'}

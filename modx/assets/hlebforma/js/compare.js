@@ -20,6 +20,8 @@ function load(){
 function save(){try{localStorage.setItem(KEY,JSON.stringify(selected));}catch(e){}}
 load();
 const add=document.querySelector('[data-hf-compare-add]');
+const control=document.querySelector('[data-hf-compare-control]');
+const removeCurrent=document.querySelector('[data-hf-compare-remove]');
 const status=document.querySelector('[data-hf-compare-status]');
 let current=null;
 if(add){
@@ -33,6 +35,7 @@ if(add){
   current=normalize({id:add.dataset.productId,url:add.dataset.productUrl,title:add.dataset.productTitle,photo,price:root.querySelector('.detail-price > span')?.textContent.trim()||'',specs});
   if(current){
     add.hidden=false;
+    if(control)control.hidden=false;
     if(selected.some(p=>p.id===current.id)){selected=selected.map(p=>p.id===current.id?current:p);save();}
   }
 }
@@ -53,15 +56,21 @@ function update(){
   document.querySelectorAll('[data-hf-compare-open]').forEach(el=>el.hidden=false);
   if(add&&current){
     const active=selected.some(p=>p.id===current.id);
-    add.setAttribute('aria-pressed',String(active));
-    add.querySelector('[data-hf-compare-label]').textContent=active?'В сравнении ✓':'Сравнить';
+    if(control)control.classList.toggle('is-selected',active);
+    add.querySelector('[data-hf-compare-label]').textContent=active?'Сравнение':'Сравнить';
+    add.setAttribute('aria-label',active?'Открыть сравнение ('+n+')':'Добавить товар в сравнение');
+    if(active){add.setAttribute('aria-haspopup','dialog');add.setAttribute('aria-controls','hf-compare');}
+    else{add.removeAttribute('aria-haspopup');add.removeAttribute('aria-controls');}
+    const count=add.querySelector('[data-hf-compare-count]');
+    if(count)count.hidden=!active;
+    if(removeCurrent)removeCurrent.hidden=!active;
   }
   if(dialog.open)render();
 }
 function render(){
   body.replaceChildren();
   if(!selected.length){body.append(element('p','Добавьте товары на их страницах, чтобы сравнить характеристики.','hf-compare-note'));const a=element('a','В каталог ↗','button button-outline');a.href='/katalog/';body.append(a);return;}
-  body.append(element('p',selected.length===1?'Добавьте ещё одну модель для сравнения.':'Сравните выбранные модели.','hf-compare-note'));
+  body.append(element('p',selected.length===1?'Добавьте ещё одну модель для сравнения.':selected.length===MAX?'Выбрано '+MAX+' товара — это максимум. Чтобы добавить другую модель, уберите одну из выбранных.':'Сравните выбранные модели.','hf-compare-note'));
   const scroll=element('div',undefined,'hf-compare-scroll');scroll.tabIndex=0;scroll.setAttribute('aria-label','Таблица сравнения, горизонтальная прокрутка');
   const table=element('table',undefined,'hf-compare-table'),thead=element('thead'),tr=element('tr');
   const first=element('th','Характеристика');first.scope='col';tr.append(first);
@@ -101,12 +110,20 @@ body.addEventListener('click',e=>{
   if(remove)selected=selected.filter(p=>p.id!==remove.dataset.removeId);else if(clear)selected=[];else return;
   save();update();close.focus();
 });
-if(add&&current)add.addEventListener('click',()=>{
-  if(selected.some(p=>p.id===current.id)){selected=selected.filter(p=>p.id!==current.id);if(status)status.textContent='Товар убран из сравнения.';}
-  else if(selected.length>=MAX){if(status)status.textContent='Можно сравнить до '+MAX+' товаров. Уберите одну модель.';open(add);return;}
-  else{selected.push(current);if(status)status.textContent='Товар добавлен в сравнение.';}
-  save();update();
-});
+if(add&&current){
+  add.addEventListener('click',()=>{
+    if(selected.some(p=>p.id===current.id)){open(add);return;}
+    if(selected.length>=MAX){if(status)status.textContent='Можно сравнить до '+MAX+' товаров. Уберите одну модель.';open(add);return;}
+    selected.push(current);
+    if(status)status.textContent='Товар добавлен в сравнение.';
+    save();update();
+  });
+  if(removeCurrent)removeCurrent.addEventListener('click',()=>{
+    selected=selected.filter(p=>p.id!==current.id);
+    if(status)status.textContent='Товар убран из сравнения.';
+    save();update();add.focus({preventScroll:true});
+  });
+}
 document.addEventListener('click',e=>{
   const trigger=e.target.closest('[data-hf-compare-open],[data-action="compare"]');if(!trigger)return;e.preventDefault();open(trigger);
 });

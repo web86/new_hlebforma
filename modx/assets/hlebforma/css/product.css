@@ -140,9 +140,24 @@
 .pdp-share-label{font-size:13px;color:#625449;font-weight:650;display:block;margin-bottom:5px}
 .pdp-share-copy{display:flex;gap:8px}.pdp-share-copy input{min-width:0;flex:1;border:1px solid #d9cfc4;border-radius:6px;padding:10px;background:#faf7f2;font-size:13px}.pdp-share-copy .button{min-height:44px;padding:10px 12px}
 .pdp-share-status{font-size:13px;color:#625449;margin-top:8px}.pdp-share-status:empty{display:none}
-.pdp-actions [data-hf-compare-add][aria-pressed="true"]{background:#f7efe3;border-color:#a96031;color:#925529}
-.pdp-actions [data-hf-compare-status]{font-size:13px;flex-basis:100%;color:#625449}
-.pdp-actions [data-hf-compare-status]:empty{display:none}
+/* Single compact split control. The main action opens comparison; × removes only this product. */
+.pdp-compare-control{display:inline-flex;align-items:stretch;flex:none;min-width:0;max-width:100%;border:1px solid #c9baaa;border-radius:8px;color:var(--ink);background:transparent}
+.pdp-compare-control:hover{border-color:#a96031}
+.pdp-compare-control.is-selected{background:#f7efe3;border-color:#c6a084;color:#925529}
+.pdp-compare-main,.pdp-compare-remove{border:0;background:transparent;color:inherit;display:inline-flex;align-items:center;justify-content:center;min-height:40px;font-size:13px;font-weight:750;line-height:1.3;cursor:pointer}
+.pdp-compare-main{gap:7px;padding:8px 12px;border-radius:7px;white-space:nowrap}
+.pdp-compare-main svg,.pdp-compare-remove svg{flex:none}
+.pdp-compare-count{display:inline-grid;place-items:center;min-width:21px;height:21px;padding:0 4px;border-radius:12px;background:#e8d4bd;color:#75421f;font-size:12px;font-weight:750;font-variant-numeric:tabular-nums}
+.pdp-compare-control.is-selected .pdp-compare-main{padding-right:10px;border-radius:7px 0 0 7px}
+.pdp-compare-remove{width:40px;flex:none;position:relative;padding:0;border-radius:0 7px 7px 0}
+.pdp-compare-remove::before{content:'';position:absolute;left:0;top:10px;bottom:10px;width:1px;background:#d9c2ab}
+.pdp-compare-main:hover,.pdp-compare-remove:hover{background:#f0e4d6;color:#75421f}
+.pdp-compare-main:focus-visible,.pdp-compare-remove:focus-visible{outline-offset:-3px;z-index:1}
+.pdp-actions [data-hf-compare-status]{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap;border:0}
+@media(max-width:640px){
+  .pdp-compare-main,.pdp-compare-remove{min-height:42px;font-size:14px}
+  .pdp-compare-remove{width:44px}
+}
 @media(max-width:640px){
  .pdp-information{grid-template-columns:minmax(0,1fr);gap:18px;margin-bottom:28px}
  .pdp-instructions li{padding:11px}

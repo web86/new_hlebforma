@@ -29,8 +29,10 @@
     {/if}
     <div class="pdp-actions">
         <button class="button button-outline" type="button" disabled>♡ В избранное</button>
-        <button class="button button-outline" type="button" data-hf-compare-add data-product-id="{$product.id|escape}" data-product-url="{$productUrl|escape}" data-product-title="{$product.pagetitle|escape}" aria-pressed="false" hidden><svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><path d="M12 3v18M4 7h16M7 7l-4 8h8l-4-8Zm10 0-4 8h8l-4-8ZM2 19h20"/></svg><span data-hf-compare-label>Сравнить</span></button>
-        <button class="button button-outline" type="button" data-hf-compare-open hidden>Сравнение (<span data-hf-compare-count>0</span>)</button>
+        <div class="pdp-compare-control" data-hf-compare-control role="group" aria-label="Сравнение товаров" hidden>
+            <button class="pdp-compare-main" type="button" data-hf-compare-add data-product-id="{$product.id|escape}" data-product-url="{$productUrl|escape}" data-product-title="{$product.pagetitle|escape}" aria-label="Добавить товар в сравнение"><svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><path d="M12 3v18M4 7h16M7 7l-4 8h8l-4-8Zm10 0-4 8h8l-4-8ZM2 19h20"/></svg><span data-hf-compare-label>Сравнить</span><span class="pdp-compare-count" data-hf-compare-count hidden>0</span></button>
+            <button class="pdp-compare-remove" type="button" data-hf-compare-remove aria-label="Убрать текущий товар из сравнения" title="Убрать из сравнения" hidden><svg viewBox="0 0 20 20" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" aria-hidden="true"><path d="m6 6 8 8M14 6l-8 8"/></svg></button>
+        </div>
         <button class="button button-outline" type="button" data-pdp-share data-pdp-url="{$productUrl|escape}" data-pdp-title="{$product.pagetitle|escape}" hidden>Поделиться ↗</button>
         <span data-hf-compare-status role="status" aria-live="polite"></span>
     </div>
