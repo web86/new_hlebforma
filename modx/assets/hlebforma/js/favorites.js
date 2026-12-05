@@ -1,7 +1,7 @@
 /* Shared guest/account wishlist. Only IDs are stored in the guest browser. */
 (function(){
 'use strict';
-const KEY='hf.favorites.v1',API='/favorites-api/',MAX=100,PAGE=12;
+const KEY='hf.favorites.v1',API='/favorites-api',MAX=100,PAGE=12;
 const root=document.querySelector('[data-hf-favorites-page]');
 const $=s=>root?.querySelector(s);
 const validId=v=>typeof v==='number'&&Number.isSafeInteger(v)&&v>0&&v<=2147483647;
@@ -67,7 +67,7 @@ async function request(url=API,body=null){
     return d;
   }catch(e){
     if(controller.signal.aborted)throw Error('API избранного не отвечает. Повторите попытку.');
-    if(e instanceof TypeError)throw Error('Не удалось подключиться к /favorites-api/. Проверьте доступность адреса и отсутствие перенаправления.');
+    if(e instanceof TypeError)throw Error('Не удалось подключиться к /favorites-api. Проверьте доступность адреса и отсутствие перенаправления.');
     throw e;
   }finally{clearTimeout(timer);}
 }
