@@ -200,7 +200,7 @@ async function mutate(action,data,trigger){
     // CartController accepts include_thumbs in the POST JSON. All quantities/prices/totals come from MS3.
     state=cartPayload(await ms.apiClient.post('/api/v1/cart/'+action,{...data,include_thumbs:1}));
     valid=true;
-    if(isAdd){feedback='Товар добавлен в корзину';showDrawer(trigger);}
+    if(isAdd){showDrawer(trigger);}
     else if(action==='remove')feedback='Товар удалён из корзины';
   }catch(e){
     console.warn('[Hleb-Forma cart] mutation',e);
