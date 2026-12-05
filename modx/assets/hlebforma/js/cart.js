@@ -5,6 +5,7 @@ const drawer=document.querySelector('#hf-cart-drawer');
 if(!drawer)return;
 const views=[...document.querySelectorAll('[data-hf-cart-view]')];
 const page=views.find(v=>v.dataset.hfCartView==='page');
+const checkoutPage=Boolean(document.querySelector('[data-hf-checkout]'));
 const maxCount=Number.isSafeInteger(Number(drawer.dataset.hfCartMax))&&Number(drawer.dataset.hfCartMax)>0?Number(drawer.dataset.hfCartMax):1000;
 const idParam=drawer.dataset.hfCartIdParam||'id';
 const qtyInput=document.querySelector('[data-hf-pdp-qty]');
@@ -74,7 +75,13 @@ function syncControls(){
   }
   document.querySelectorAll('[data-hf-cart-item-action]').forEach(b=>{
     const item=state?.items.find(x=>x.key===b.dataset.hfCartKey);
-    b.disabled=!enabled||!item||(b.dataset.hfCartItemAction==='inc'&&item.count>=maxCount)||(b.dataset.hfCartItemAction==='dec'&&item.count<=1);
+    b.disabled=checkoutPage||!enabled||!item||(b.dataset.hfCartItemAction==='inc'&&item.count>=maxCount)||(b.dataset.hfCartItemAction==='dec'&&item.count<=1);
+  });
+  document.querySelectorAll('[data-hf-checkout-link]').forEach(a=>{
+    a.hidden=checkoutPage;
+    const canProceed=enabled&&Boolean(state?.items.length);
+    if(canProceed){a.removeAttribute('aria-disabled');a.removeAttribute('tabindex');}
+    else{a.setAttribute('aria-disabled','true');a.tabIndex=-1;}
   });
   views.forEach(v=>{
     v.setAttribute('aria-busy',String(busy));
@@ -114,9 +121,10 @@ function makeItem(item){
   const minus=btn('−','dec',item,'hf-cart-qty-button','Уменьшить количество '+item.name);
   const value=node('span',String(item.count),'hf-cart-qty-value');
   const plus=btn('+','inc',item,'hf-cart-qty-button','Увеличить количество '+item.name);
-  count.append(minus,value,plus);info.append(title,price,count);
+  if(checkoutPage){info.append(title,price,node('p',item.count+' шт.','hf-cart-unit'));}
+  else{count.append(minus,value,plus);info.append(title,price,count);}
   const side=node('div',undefined,'hf-cart-item-end'),cost=node('strong',money(item.cost),'hf-cart-line-cost');
-  const remove=btn('×','remove',item,'hf-cart-remove','Удалить '+item.name);remove.title='Удалить товар';side.append(remove,cost);
+  const remove=btn('×','remove',item,'hf-cart-remove','Удалить '+item.name);remove.title='Удалить товар';if(!checkoutPage)side.append(remove);side.append(cost);
   el.append(photo,info,side);return el;
 }
 function render(){
@@ -203,6 +211,8 @@ async function mutate(action,data,trigger){
   }
 }
 document.addEventListener('click',e=>{
+  const checkout=e.target.closest('[data-hf-checkout-link]');
+  if(checkout&&(checkoutPage||checkout.getAttribute('aria-disabled')==='true')){e.preventDefault();return;}
   const open=e.target.closest('[data-hf-cart-open],[data-action="cart"]');
   if(open){e.preventDefault();showDrawer(open);if(!busy&&nativeClient())refresh();return;}
   const close=e.target.closest('[data-hf-cart-close]');

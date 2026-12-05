@@ -10,11 +10,11 @@
         <div class="hf-cart-total"><span>Итого за товары</span><strong data-hf-cart-total>—</strong></div>
         <p>Стоимость доставки будет рассчитана при оформлении заказа.</p>
         {if $drawerMode}
-            <a class="button button-dark hf-cart-full-link" href="/cart/">Перейти в корзину ↗</a>
+            <a class="button button-dark hf-cart-checkout" href="/checkout/" data-hf-checkout-link>Оформить заказ ↗</a>
+            <a class="hf-cart-continue" href="/cart/">Перейти в корзину ↗</a>
             <button class="hf-cart-continue" type="button" data-hf-cart-close>Продолжить покупки</button>
         {else}
-            <button class="button button-dark hf-cart-checkout" type="button" disabled>Оформить заказ</button>
-            <p class="hf-cart-checkout-note">Оформление заказа подключим на следующем этапе.</p>
+            <a class="button button-dark hf-cart-checkout" href="/checkout/" data-hf-checkout-link>Оформить заказ ↗</a>
             <a class="hf-cart-continue" href="/katalog/">Продолжить покупки ↗</a>
         {/if}
     </div>
