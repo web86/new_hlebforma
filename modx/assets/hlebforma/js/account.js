@@ -10,6 +10,7 @@ const returnToCheckout=params.get('next')==='checkout';
 let resetToken=mode==='reset'?(params.get('token')||''):'';
 if(mode==='reset'&&resetToken){try{history.replaceState(history.state,'',location.pathname);}catch(e){}}
 const minPassword=Math.max(8,Number(root.dataset.hfPasswordMin)||8);
+const finalStatusIds=[...new Set([Number(root.dataset.hfStatusSent)||4,Number(root.dataset.hfStatusCanceled)||5].filter(n=>Number.isSafeInteger(n)&&n>0))];
 const profileFields=['first_name','last_name','phone'];
 const addressFields=['name','country','index','region','city','street','building','room','entrance','floor','metro','comment'];
 const fmt=new Intl.NumberFormat('ru-RU',{maximumFractionDigits:2});
@@ -41,7 +42,7 @@ let started=false,busy=false,ready=false,customer=null,section='orders',addresse
 function say(value='',error=false){message.textContent=value;message.hidden=!value;message.classList.toggle('is-error',error);}
 function controls(){
   root.setAttribute('aria-busy',String(busy));
-  $$('button, input:not([readonly]), textarea').forEach(e=>{e.disabled=!ready||busy;});
+  $('button, input:not([readonly]), textarea').forEach(e=>{e.disabled=!ready||busy||e.classList.contains('hf-ac-yandex-button');});
   if(mode==='reset'&&!resetToken){const b=$('[data-hf-ac-form="reset"] button[type="submit"]');if(b)b.disabled=true;}
 }
 function auth(tab){
@@ -53,7 +54,8 @@ function auth(tab){
     if(!active)f.querySelectorAll('input[type="password"]').forEach(p=>p.value='');
     f.hidden=!active;
   }
-  $$('[data-hf-ac-auth-tab]').forEach(b=>{if(b.hasAttribute('aria-pressed'))b.setAttribute('aria-pressed',String(b.dataset.hfAcAuthTab===tab));});
+  $('[data-hf-ac-auth-tab]').forEach(b=>{if(b.hasAttribute('aria-pressed'))b.setAttribute('aria-pressed',String(b.dataset.hfAcAuthTab===tab));});
+  const yandex=$('[data-hf-ac-yandex]');if(yandex)yandex.hidden=tab==='forgot';
 }
 function profile(c){
   customer=c;
@@ -70,27 +72,142 @@ function pickSection(s){
   $$('[data-hf-ac-panel]').forEach(p=>p.hidden=p.dataset.hfAcPanel!==section);
   $$('[data-hf-ac-section]').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.hfAcSection===section)));
 }
+
+const orderPhotos=new Map();
+function orderUnits(products){
+  const distinct=new Map();let count=0;
+  for(const p of products){
+    const id=idOf(p.product_id),qty=Number(p.count),name=text(p.name)||'Товар';
+    if(Number.isSafeInteger(qty)&&qty>0)count+=qty;
+    const key=id?'id:'+id:'name:'+name;
+    if(!distinct.has(key))distinct.set(key,{id,name});
+  }
+  return {count,models:[...distinct.values()]};
+}
+function countValue(n){return n!==null&&n!==undefined&&n!==''&&Number.isSafeInteger(Number(n))&&Number(n)>=0?Number(n):null;}
+function setKpi(key,n){const el=$('[data-hf-ac-kpi="'+key+'"]');if(el)el.textContent=n===null?'—':String(n);}
+function statusClass(o){
+  const id=idOf(o.status_id);
+  if(id===finalStatusIds[0]&&id===Number(root.dataset.hfStatusSent||4))return 'is-sent';
+  if(id===Number(root.dataset.hfStatusCanceled||5))return 'is-canceled';
+  return 'is-active';
+}
+function safeThumb(value){
+  if(typeof value!=='string'||!value.trim())return '';
+  try{const u=new URL(value,location.origin);return u.origin===location.origin&&/^https?:$/.test(u.protocol)?u.href:'';}catch(e){return '';}
+}
+function productThumb(m,id){
+  if(!id)return Promise.resolve('');
+  if(!orderPhotos.has(id)){
+    const request=(async()=>{
+      try{
+        const d=payload(await m.apiClient.get('/api/v1/product/get/'+id+'?include_seo=0'),'');
+        return safeThumb(d?.thumb)||safeThumb(d?.image);
+      }catch(e){return '';}
+    })();
+    orderPhotos.set(id,request);
+  }
+  return orderPhotos.get(id);
+}
+const iconPaths={"box":"<path d=\"m12 3 9 5v8l-9 5-9-5V8l9-5Zm0 18v-8m-9-5 9 5 9-5M7.5 5.5l9 5\"/>","truck":"<path d=\"M2 5h13v12H2zM15 9h4l3 4v4h-7\"/><circle cx=\"6\" cy=\"18\" r=\"2\" fill=\"white\"/><circle cx=\"18\" cy=\"18\" r=\"2\" fill=\"white\"/>","card":"<rect x=\"3\" y=\"5\" width=\"18\" height=\"14\" rx=\"3\"/><path d=\"M3 10h18M7 15h4\"/>"};
+function orderIcon(name){
+  const svg=document.createElementNS('http://www.w3.org/2000/svg','svg');
+  svg.setAttribute('viewBox','0 0 24 24');svg.setAttribute('width','21');svg.setAttribute('height','21');svg.setAttribute('fill','none');svg.setAttribute('stroke','currentColor');svg.setAttribute('stroke-width','1.65');svg.setAttribute('stroke-linecap','round');svg.setAttribute('stroke-linejoin','round');svg.setAttribute('aria-hidden','true');
+  // All path strings are fixed local icon markup, never API data.
+  svg.innerHTML=iconPaths[name]||iconPaths.box;return svg;
+}
+function thumbnail(model,src){
+  const c=element('span',undefined,'hf-ac-thumb');c.title=model.name;
+  const fallback=orderIcon('box');c.append(fallback);
+  if(src){
+    const img=element('img');img.alt=model.name;img.width=76;img.height=76;img.loading='lazy';img.decoding='async';img.referrerPolicy='no-referrer';
+    img.addEventListener('load',()=>fallback.hidden=true,{once:true});
+    img.addEventListener('error',()=>{img.remove();fallback.hidden=false;},{once:true});
+    c.append(img);img.src=src;
+  }
+  return c;
+}
+function meta(name,label,value){
+  const item=element('div',undefined,'hf-ac-order-meta-item');const t=element('span');
+  t.append(element('small',label),element('strong',value));item.append(orderIcon(name),t);return item;
+}
+function orderCard(o,id){
+  const row=element('article',undefined,'hf-ac-order');
+  const head=element('div',undefined,'hf-ac-order-head'),info=element('div');
+  const title=element('div',undefined,'hf-ac-order-title');
+  title.append(element('strong','Заказ № '+(text(o.num)||'—')),element('span',text(o.status_name)||'Статус уточняется','hf-ac-status '+statusClass(o)));
+  info.append(title,element('small',date(o.createdon),'hf-ac-order-date'));
+  head.append(info,element('strong',money(o.cost),'hf-ac-order-price'));
+  const content=element('div',undefined,'hf-ac-order-content');
+  const photos=element('div',undefined,'hf-ac-thumbnails');photos.append(thumbnail({name:'Товары заказа'},''));
+  photos.setAttribute('aria-label','Товары заказа');
+  const details=element('div',undefined,'hf-ac-order-info');
+  details.append(element('p','Загружаем состав заказа…','hf-ac-hint'));
+  const actions=element('div',undefined,'hf-ac-order-actions');
+  const open=button('Подробнее ↗','order',id);open.className='button button-dark hf-ac-order-open';actions.append(open);
+  content.append(photos,details,actions);row.append(head,content);
+  return {row,photos,details,id};
+}
+async function enrichOrder(m,card){
+  try{
+    const d=payload(await m.customerAPI.getOrder(card.id),'Не удалось загрузить состав заказа.');
+    if(!d?.order||idOf(d.order.id)!==card.id||!Array.isArray(d.products))throw Error('Invalid order detail');
+    const {count,models}=orderUnits(d.products);
+    const metaRow=element('div',undefined,'hf-ac-order-meta');
+    metaRow.append(meta('box','Количество',count+' шт.'),meta('truck','Доставка',text(d.delivery?.name)||'—'),meta('card','Оплата',text(d.payment?.name)||'—'));
+    const composition=element('p',undefined,'hf-ac-order-composition');
+    const names=models.slice(0,3).map(x=>x.name);
+    composition.textContent=names.length?'Состав: '+names.join(', ')+(models.length>3?' и ещё '+(models.length-3):''):'Состав заказа уточняется.';
+    card.details.replaceChildren(metaRow,composition);
+    const visible=models.slice(0,3);
+    const urls=await Promise.all(visible.map(p=>productThumb(m,p.id)));
+    const nodes=visible.map((p,i)=>thumbnail(p,urls[i]));
+    if(models.length>3){const extra=element('span','+'+(models.length-3),'hf-ac-thumb hf-ac-thumb-more');extra.title='Ещё '+(models.length-3)+' разных товаров';nodes.push(extra);}
+    if(nodes.length)card.photos.replaceChildren(...nodes);
+  }catch(e){card.details.replaceChildren(element('p','Подробности доступны при открытии заказа.','hf-ac-hint'));}
+}
+async function enrichOrders(m,cards){
+  let next=0;
+  const worker=async()=>{while(next<cards.length){const card=cards[next++];await enrichOrder(m,card);}};
+  await Promise.all(Array.from({length:Math.min(3,cards.length)},worker));
+}
+async function refreshOrderStats(m,total){
+  try{
+    if(total===undefined){
+      const d=payload(await m.customerAPI.getOrders({limit:1,offset:0}),'');
+      total=countValue(d?.total);
+    }
+    if(total===null){setKpi('orders',null);setKpi('active',null);return;}
+    setKpi('orders',total);
+    if(total===0){setKpi('active',0);return;}
+    if(finalStatusIds.length!==2){setKpi('active',null);return;}
+    const results=await Promise.all(finalStatusIds.map(status=>m.customerAPI.getOrders({limit:1,offset:0,status})));
+    const counts=results.map(r=>countValue(payload(r,'')?.total));
+    const closed=counts.reduce((sum,n)=>sum+(n??0),0);
+    setKpi('active',counts.some(n=>n===null)||closed>total?null:total-closed);
+  }catch(e){setKpi('active',null);}
+}
+
 async function orders(m,append=false){
   const target=$('[data-hf-ac-orders]');
   const offset=append?orderOffset:0;
   const d=payload(await m.customerAPI.getOrders({limit:10,offset}),'Не удалось загрузить заказы.');
   if(!Array.isArray(d?.items)&&!Array.isArray(d?.orders))throw Error('Некорректный список заказов.');
   const rows=d.items??d.orders;
-  if(!append){target.replaceChildren();shownOrders.clear();}
-  orderTotal=Number(d.total)||0;orderOffset=offset+rows.length;
+  if(!append){target.replaceChildren();shownOrders.clear();orderPhotos.clear();}
+  orderTotal=countValue(d.total)??(offset+rows.length);orderOffset=offset+rows.length;
   if(!rows.length&&!append){
     const empty=element('div',undefined,'hf-ac-empty');
     empty.append(element('h3','У вас пока нет заказов'),element('p','Выберите подходящую корзинку в каталоге.'),link('В каталог ↗','/katalog/'));
     target.append(empty);
   }
+  const cards=[];
   for(const o of rows){
     const id=idOf(o.id);if(!id||shownOrders.has(id))continue;shownOrders.add(id);
-    const row=element('article',undefined,'hf-ac-order');
-    const info=element('div');info.append(element('strong','Заказ № '+(text(o.num)||'—')),element('small',date(o.createdon)));
-    const right=element('div',undefined,'hf-ac-order-end');right.append(element('strong',money(o.cost)),element('span',text(o.status_name)||'Статус уточняется','hf-ac-status'));
-    row.append(info,right,button('Подробнее ↗','order',id));target.append(row);
+    const card=orderCard(o,id);cards.push(card);target.append(card.row);
   }
   $('[data-hf-ac-more]').hidden=orderOffset>=orderTotal||!rows.length;
+  await Promise.all([enrichOrders(m,cards),refreshOrderStats(m,countValue(d.total))]);
 }
 function detailRow(target,label,value){if(value===null||value===undefined||value==='')return;const row=element('div');row.append(element('span',label),element('strong',String(value)));target.append(row);}
 async function orderDetail(m,id){
@@ -112,7 +229,7 @@ async function orderDetail(m,id){
 async function loadAddresses(m){
   const d=payload(await m.apiClient.get('/api/v1/customer/addresses'),'Не удалось загрузить адреса.');
   if(!Array.isArray(d?.items))throw Error('Некорректный список адресов.');
-  addresses=d.items.filter(a=>idOf(a.id));renderAddresses();
+  addresses=d.items.filter(a=>idOf(a.id));setKpi('addresses',addresses.length);renderAddresses();
 }
 function renderAddresses(){
   const target=$('[data-hf-ac-addresses]');target.replaceChildren();
@@ -139,8 +256,9 @@ function closeEditor(){$('[data-hf-ac-address-editor]').hidden=true;editId=0;$('
 async function dashboard(m,c){
   $('[data-hf-ac-auth]').hidden=true;$('[data-hf-ac-dashboard]').hidden=false;
   profile(c);pickSection(location.hash==='#profile'?'profile':location.hash==='#addresses'?'addresses':'orders');
-  if(section==='addresses')await loadAddresses(m);
-  else if(section==='orders')await orders(m);
+  const addressTask=loadAddresses(m).catch(()=>setKpi('addresses',null));
+  if(section==='orders')await Promise.all([orders(m),addressTask]);
+  else await Promise.all([refreshOrderStats(m),addressTask]);
 }
 async function run(task){
   if(!ready||busy)return;
@@ -148,7 +266,7 @@ async function run(task){
   busy=true;say();controls();
   try{await task(m);}catch(e){
     // Never log payloads, email, passwords or reset tokens.
-    if(e.result?.code===401&&customer){customer=null;$('[data-hf-ac-dashboard]').hidden=true;auth('login');say('Сессия завершилась. Войдите снова.',true);}
+    if(e.result?.code===401&&customer){customer=null;addresses=[];orderPhotos.clear();$('[data-hf-ac-orders]').replaceChildren();$('[data-hf-ac-addresses]').replaceChildren();$('[data-hf-ac-order-detail]').replaceChildren();$('[data-hf-ac-dashboard]').hidden=true;auth('login');say('Сессия завершилась. Войдите снова.',true);}
     else say(e.message||'Не удалось выполнить действие. Попробуйте позже.',true);
   }finally{busy=false;controls();}
 }
@@ -220,8 +338,9 @@ root.addEventListener('submit',event=>{
 root.addEventListener('click',event=>{
   const t=event.target.closest('button');if(!t||!ready||busy)return;
   if(t.dataset.hfAcAuthTab){auth(t.dataset.hfAcAuthTab);say();return;}
-  if(t.dataset.hfAcSection){
-    pickSection(t.dataset.hfAcSection);say();
+  const chosen=t.dataset.hfAcSection||t.dataset.hfAcKpiSection;
+  if(chosen){
+    pickSection(chosen);say();
     if(section==='orders')run(m=>orders(m));
     else if(section==='addresses')run(m=>loadAddresses(m));
     return;

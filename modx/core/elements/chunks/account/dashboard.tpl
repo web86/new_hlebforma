@@ -2,15 +2,20 @@
     <aside class="hf-ac-sidebar">
         <div class="hf-ac-person"><span class="hf-ac-avatar" data-hf-ac-avatar aria-hidden="true"></span><div><strong data-hf-ac-name></strong><small data-hf-ac-email></small></div></div>
         <nav class="hf-ac-nav" aria-label="Разделы личного кабинета">
-            <button type="button" data-hf-ac-section="orders" aria-pressed="true">Мои заказы</button>
-            <button type="button" data-hf-ac-section="profile" aria-pressed="false">Мои данные</button>
-            <button type="button" data-hf-ac-section="addresses" aria-pressed="false">Адреса доставки</button>
+            <button type="button" data-hf-ac-section="orders" aria-pressed="true"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 8h16l1 13H3L4 8Z"/><path d="M8 9V6a4 4 0 0 1 8 0v3"/></svg><span>Мои заказы</span></button>
+            <button type="button" data-hf-ac-section="profile" aria-pressed="false"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="7" r="4"/><path d="M4 21v-2a8 8 0 0 1 16 0v2"/></svg><span>Мои данные</span></button>
+            <button type="button" data-hf-ac-section="addresses" aria-pressed="false"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 10c0 6-8 11-8 11S4 16 4 10a8 8 0 0 1 16 0Z"/><circle cx="12" cy="10" r="2.5"/></svg><span>Адреса доставки</span></button>
         </nav>
-        <button class="hf-ac-text-button hf-ac-logout" type="button" data-hf-ac-logout>Выйти из аккаунта</button>
+        <button class="hf-ac-text-button hf-ac-logout" type="button" data-hf-ac-logout><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10 3H4v18h6M10 12h11m-4-4 4 4-4 4"/></svg><span>Выйти из аккаунта</span></button>
     </aside>
     <div class="hf-ac-main">
+        <div class="hf-ac-kpis" aria-label="Ваши покупки">
+            <button type="button" class="hf-ac-kpi" data-hf-ac-kpi-section="orders"><span class="hf-ac-kpi-icon"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 8h16l1 13H3L4 8Z"/><path d="M8 9V6a4 4 0 0 1 8 0v3"/></svg></span><span><strong data-hf-ac-kpi="orders">—</strong><small>Всего заказов</small></span></button>
+            <button type="button" class="hf-ac-kpi" data-hf-ac-kpi-section="orders" title="Все заказы, кроме отправленных и отменённых"><span class="hf-ac-kpi-icon"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m12 3 9 5v8l-9 5-9-5V8l9-5Zm0 18v-8m-9-5 9 5 9-5M7.5 5.5l9 5"/></svg></span><span><strong data-hf-ac-kpi="active">—</strong><small>Активные заказы</small></span></button>
+            <button type="button" class="hf-ac-kpi" data-hf-ac-kpi-section="addresses"><span class="hf-ac-kpi-icon"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 10c0 6-8 11-8 11S4 16 4 10a8 8 0 0 1 16 0Z"/><circle cx="12" cy="10" r="2.5"/></svg></span><span><strong data-hf-ac-kpi="addresses">—</strong><small>Сохранённые адреса</small></span></button>
+        </div>
         <section class="hf-ac-panel" data-hf-ac-panel="orders" hidden>
-            <div class="hf-ac-panel-head"><h2>Мои заказы</h2><button class="hf-ac-text-button" type="button" data-hf-ac-reload-orders>Обновить</button></div>
+            <div class="hf-ac-panel-head"><h2>Мои заказы</h2><button class="hf-ac-text-button" type="button" data-hf-ac-reload-orders><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 8a8 8 0 0 0-14-3L3 8m0-5v5h5m-4 8a8 8 0 0 0 14 3l3-3m0 5v-5h-5"/></svg><span>Обновить</span></button></div>
             <div data-hf-ac-orders></div>
             <button class="button button-outline" type="button" data-hf-ac-more hidden>Показать ещё</button>
         </section>

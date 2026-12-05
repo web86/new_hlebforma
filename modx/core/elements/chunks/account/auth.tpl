@@ -1,10 +1,5 @@
 <div class="hf-ac-auth" data-hf-ac-auth hidden>
-    <div class="hf-ac-auth-intro">
-        <span class="hf-ac-eyebrow">Ваши покупки в одном месте</span>
-        <h2>Печь хлеб — с удовольствием</h2>
-        <p>Войдите, чтобы видеть историю заказов, сохранять адреса и быстрее оформлять следующие покупки.</p>
-        <a href="/katalog/" class="text-link">Перейти в каталог ↗</a>
-    </div>
+    <div class="hf-ac-auth-intro" role="img" aria-label="Свежий хлеб и ротанговые корзинки в солнечной пекарне"></div>
     <div class="hf-ac-card">
         <div class="hf-ac-auth-nav" aria-label="Вход и регистрация">
             <button type="button" data-hf-ac-auth-tab="login" aria-pressed="true">Войти</button>
@@ -34,5 +29,11 @@
             <button class="button button-dark" type="submit" disabled>Отправить письмо</button>
             <button type="button" class="hf-ac-text-button" data-hf-ac-auth-tab="login">← Вернуться ко входу</button>
         </form>
+        {* Prepared UI only. Do not activate until a verified MS3-compatible OAuth provider is installed. *}
+        <div class="hf-ac-yandex" data-hf-ac-yandex>
+            <div class="hf-ac-or"><span>или</span></div>
+            <button class="hf-ac-yandex-button" type="button" disabled aria-describedby="hf-ac-yandex-note"><span class="hf-ac-yandex-mark" aria-hidden="true">Я</span> Войти через Яндекс</button>
+            <p id="hf-ac-yandex-note" class="hf-ac-hint">Будет доступно после подключения Яндекс ID.</p>
+        </div>
     </div>
 </div>
