@@ -1,7 +1,7 @@
 {extends 'file:templates/base.tpl'}
 {block 'head'}
     {parent}
-    <link rel="stylesheet" href="/assets/hlebforma/css/articles.css?v=0.10.0">
+    <link rel="stylesheet" href="/assets/hlebforma/css/articles.css?v=0.10.1">
 {/block}
 {block 'content'}
     {set $editorialJson = '!hfEditorial' | snippet : ['mode' => 'article']}

@@ -40,9 +40,6 @@ function post(modX $modx, modResource $r): array
     if (!isset(CATEGORIES[$category]) || $category === 'all') $category = '';
     $facts = preg_split('/\R/u', (string)$r->getTVValue('hf_article_facts')) ?: [];
     $facts = array_values(array_filter(array_map(static fn($v) => clean($v, 300), array_slice($facts, 0, 8))));
-    $author = clean($r->getTVValue('hf_article_author'), 120);
-    $initials = '';
-    foreach (array_slice(explode(' ', $author), 0, 2) as $part) $initials .= mb_strtoupper(mb_substr($part, 0, 1));
     return [
         'id' => (int)$r->get('id'), 'alias' => (string)$r->get('alias'),
         'url' => (string)$modx->makeUrl((int)$r->get('id'), 'web', '', 'full'),
@@ -50,7 +47,7 @@ function post(modX $modx, modResource $r): array
         'description' => clean($r->get('introtext') ?: $r->get('description'), 420),
         'category' => $category, 'category_label' => CATEGORIES[$category] ?? 'Статья',
         'cover' => cover($r->getTVValue('hf_article_cover')), 'cover_alt' => clean($r->getTVValue('hf_article_cover_alt'), 220),
-        'facts' => $facts, 'author' => $author, 'initials' => $initials,
+        'facts' => $facts,
         'product_skus' => (string)$r->getTVValue('hf_article_products'),
     ];
 }

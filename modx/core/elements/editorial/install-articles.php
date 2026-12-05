@@ -60,7 +60,6 @@ try {
         'hf_article_category'=>['Рубрика статьи','listbox','Выбор корзинок==choice||Уход==care||Хлебопечение==baking||Материалы==material'],
         'hf_article_facts'=>['Что важно знать (каждый факт с новой строки)','textarea',''],
         'hf_article_products'=>['Рекомендуемые артикулы (через запятую)','text',''],
-        'hf_article_author'=>['Автор статьи','text',''],
     ];
     foreach ($definitions as $name=>$def) {
         $tv = getOrCreate($modx, modTemplateVar::class, ['name'=>$name], ['caption'=>$def[0], 'type'=>$def[1], 'elements'=>$def[2], 'default_text'=>''], $apply);
@@ -94,7 +93,7 @@ try {
         $resource = $modx->newObject(modDocument::class);
         $resource->fromArray(['pagetitle'=>$p['title'],'description'=>$p['description'],'introtext'=>$p['description'],'content'=>$p['content'],'alias'=>$alias,'uri'=>$uri,'uri_override'=>1,'context_key'=>'web','parent'=>$parent,'template'=>(int)$articleTemplate->get('id'),'published'=>0,'isfolder'=>0,'hidemenu'=>1,'searchable'=>1,'cacheable'=>0,'menuindex'=>(int)$p['menuindex'],'class_key'=>modDocument::class]);
         if (!$resource->save()) throw new RuntimeException('Could not create ' . $uri);
-        foreach (['cover','cover_alt','category','facts','products','author'] as $field) {
+        foreach (['cover','cover_alt','category','facts','products'] as $field) {
             if (!$resource->setTVValue('hf_article_' . $field, $p[$field])) throw new RuntimeException('Could not set TV ' . $field . ' for ' . $uri . '; draft preserved');
         }
         if ($publish) {$resource->set('published',1);$resource->set('publishedon',time());if(!$resource->save())throw new RuntimeException('Could not publish ' . $uri);}
