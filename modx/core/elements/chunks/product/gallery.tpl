@@ -23,15 +23,23 @@
                 <img src="{$mainPhoto|escape}" alt="{$product.pagetitle|escape}" fetchpriority="high" decoding="async" data-pdp-image>
                 <span class="pdp-zoom-mark" aria-hidden="true"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><circle cx="10.5" cy="10.5" r="6.5"/><path d="m15.5 15.5 5 5M10.5 7.5v6M7.5 10.5h6"/></svg></span>
             </a>
-            <button type="button" class="pdp-prev" data-pdp-step="-1" aria-label="Предыдущее фото" hidden>‹</button>
-            <button type="button" class="pdp-next" data-pdp-step="1" aria-label="Следующее фото" hidden>›</button>
-        {else}
+        {/if}
+        <button type="button" class="pdp-prev" data-pdp-step="-1" aria-label="Предыдущий слайд" hidden>‹</button>
+        <button type="button" class="pdp-next" data-pdp-step="1" aria-label="Следующий слайд" hidden>›</button>
+        {if $hasDimensions}
+            {include 'file:chunks/product/dimensions.tpl' capacity=$capacity diameter=$diameter length=$length width=$width height=$height mainPhoto=$mainPhoto}
+        {elseif !$mainPhoto}
             <div class="pdp-photo-unavailable">Фотография товара пока не добавлена</div>
         {/if}
     </div>
-    {if $mainPhoto}<p class="pdp-caption" data-pdp-caption aria-live="polite">Фото товара</p>{/if}
-    {if $gallery[0]?}
-        <div class="pdp-thumbs" data-pdp-thumbs aria-label="Фотографии товара">
+    {if $mainPhoto || $hasDimensions}<p class="pdp-caption" data-pdp-caption aria-live="polite">{if $mainPhoto}Фото товара{else}Размеры товара{/if}</p>{/if}
+    {if $mainPhoto || $hasDimensions}
+        <div class="pdp-thumbs" data-pdp-thumbs aria-label="Фото и размеры товара">
+            {if $gallery[0]?}{else}
+                {if $mainPhoto}
+                    <a class="pdp-thumb" href="{$mainPhoto|escape}" data-pdp-thumb data-pdp-label="Фото товара" aria-current="true"><img src="{$mainPhoto|escape}" alt="" loading="lazy"><span>Фото товара</span></a>
+                {/if}
+            {/if}
             {foreach $gallery as $photoIndex => $photoItem}
                 {set $displayPhoto = ''}
                 {if $photoItem.large?}
@@ -60,6 +68,11 @@
                     </a>
                 {/if}
             {/foreach}
+            {if $hasDimensions}
+                <button class="pdp-thumb" type="button" data-pdp-thumb data-pdp-kind="size" data-pdp-label="Размеры товара" hidden>
+                    <span class="pdp-thumb-size" aria-hidden="true">↔</span><span>Размеры</span>
+                </button>
+            {/if}
         </div>
     {/if}
     <dialog class="pdp-lightbox" data-pdp-lightbox aria-label="Увеличенное фото товара">

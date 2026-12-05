@@ -19,13 +19,7 @@
         </div>
     </section>
 {/if}
-<section class="pdp-facts" aria-labelledby="pdp-facts-title">
-    <h2 id="pdp-facts-title" class="pdp-section-title">Полезно знать</h2>
-    {if $product.dough_min[0]?}
-        <details><summary>Как подобрать размер?</summary><p>Ориентируйтесь на вес тестовой заготовки до выпечки и размеры, указанные в характеристиках выбранной модели.</p></details>
-    {elseif $product.dough_max[0]?}
-        <details><summary>Как подобрать размер?</summary><p>Ориентируйтесь на вес тестовой заготовки до выпечки и размеры, указанные в характеристиках выбранной модели.</p></details>
-    {/if}
-    <details><summary>Доставка и оплата</summary><p>Уточнить условия доставки и оплаты можно у магазина. <a href="#contacts">Связаться с нами ↗</a></p></details>
-    <details><summary>Оптовым покупателям</summary><p>Если вам нужно несколько корзинок или партия для пекарни, <a href="#contacts">свяжитесь с магазином</a> для согласования количества и условий.</p></details>
-</section>
+<div class="pdp-information{if !$isBasket} pdp-information-single{/if}">
+    {if $isBasket}{include 'file:chunks/product/instructions.tpl'}{/if}
+    {include 'file:chunks/product/facts.tpl' isBasket=$isBasket capacity=$capacity}
+</div>

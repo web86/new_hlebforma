@@ -1,36 +1,19 @@
-{* No fictitious rating, stock or price. Transport weight is not dough weight. *}
-{set $min = 0}
-{set $max = 0}
-{if $product.dough_min[0]?}
-    {if $product.dough_min[0] > 0}{set $min = $product.dough_min[0]}{/if}
-{/if}
-{if $product.dough_max[0]?}
-    {if $product.dough_max[0] > 0}{set $max = $product.dough_max[0]}{/if}
-{/if}
-{set $capacity = ''}
-{if $min > 0 && $max > $min}
-    {set $capacity = $min ~ '–' ~ $max ~ ' г'}
-{elseif $min > 0 && $max == $min}
-    {set $capacity = $min ~ ' г'}
-{elseif $min > 0 && $max == 0}
-    {set $capacity = 'От ' ~ $min ~ ' г'}
-{elseif $max > 0 && $min == 0}
-    {set $capacity = 'До ' ~ $max ~ ' г'}
-{/if}
-
 <div class="detail-summary">
     {if $categoryName || $product.article}
         <p class="pdp-kicker">{if $categoryName}{$categoryName|escape}{/if}{if $product.article}{if $categoryName} · {/if}Артикул {$product.article|escape}{/if}</p>
     {/if}
     <h1>{$product.pagetitle|escape}</h1>
-    {if $capacity}
-        <div class="detail-badges"><span class="meta-pill">{$capacity|escape} теста</span></div>
+    {if $capacity || $sizeText}
+        <div class="detail-badges">{if $capacity}<span class="meta-pill">{$capacity|escape} теста</span>{/if}{if $sizeText}<span class="meta-pill">{$sizeText|escape}</span>{/if}</div>
     {/if}
     {if $product.introtext}<p class="pdp-intro">{$product.introtext|escape}</p>{/if}
     {if $product.price > 0}
         <div class="detail-price{if $product.old_price > $product.price} on-sale{/if}">
             <span>{$product.price_formatted|escape}</span>
-            {if $product.old_price > $product.price}<del class="detail-old-price">{$product.old_price_formatted|escape}</del>{/if}
+            {if $product.old_price > $product.price}
+                <del class="detail-old-price">{$product.old_price_formatted|escape}</del>
+                {if $product.discount > 0}<span class="pdp-discount">−{$product.discount|escape}%</span>{/if}
+            {/if}
         </div>
         <div class="pdp-buy">
             <div class="pdp-qty" aria-label="Количество товара">
@@ -46,9 +29,12 @@
     {/if}
     <div class="pdp-actions">
         <button class="button button-outline" type="button" disabled>♡ В избранное</button>
+        <button class="button button-outline" type="button" data-hf-compare-add data-product-id="{$product.id|escape}" data-product-url="{$productUrl|escape}" data-product-title="{$product.pagetitle|escape}" aria-pressed="false" hidden><svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><path d="M12 3v18M4 7h16M7 7l-4 8h8l-4-8Zm10 0-4 8h8l-4-8ZM2 19h20"/></svg><span data-hf-compare-label>Сравнить</span></button>
+        <button class="button button-outline" type="button" data-hf-compare-open hidden>Сравнение (<span data-hf-compare-count>0</span>)</button>
         <button class="button button-outline" type="button" data-pdp-share data-pdp-url="{$productUrl|escape}" data-pdp-title="{$product.pagetitle|escape}" hidden>Поделиться ↗</button>
-        <span data-pdp-share-status role="status" aria-live="polite"></span>
+        <span data-hf-compare-status role="status" aria-live="polite"></span>
     </div>
+    {include 'file:chunks/product/share.tpl' product=$product productUrl=$productUrl}
     <div class="pdp-quick-info">
         <div><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><path d="M2 5h13v12H2zM15 9h4l3 4v4h-7"/><circle cx="6" cy="18" r="2" fill="white"/><circle cx="18" cy="18" r="2" fill="white"/></svg><span>Доставка и оплата · <a href="#contacts">Уточнить условия</a></span></div>
     </div>

@@ -24,3 +24,4 @@
 <link rel="stylesheet" href="/assets/hlebforma/shared/mobile-comfort.css?v=0.1.0">
 <link rel="stylesheet" href="/assets/hlebforma/shared/connections.css?v=0.1.0">
 <link rel="stylesheet" href="/assets/hlebforma/shared/recipes.css?v=0.1.0">
+<link rel="stylesheet" href="/assets/hlebforma/css/compare.css?v=0.3.1">

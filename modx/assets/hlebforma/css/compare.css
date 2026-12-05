@@ -1,0 +1,15 @@
+/* Shared storefront dialogs and comparison. */
+.hf-modal{position:fixed;inset:0;margin:auto;box-sizing:border-box;max-width:calc(100% - 32px);max-height:calc(100dvh - 32px);overflow:auto;border:1px solid #e9e2da;border-radius:12px;background:#fff;color:#29231f;padding:22px;box-shadow:0 20px 70px #20151035;z-index:110}
+.hf-modal:not([open]){display:none}.hf-modal::backdrop{background:#21180f99}
+.hf-modal-head{display:flex;justify-content:space-between;align-items:center;gap:15px;margin:0 0 16px}.hf-modal-head h2{font:700 clamp(23px,3vw,30px)/1.2 Georgia,serif;margin:0}.hf-modal-close{width:44px;height:44px;flex:none;border:1px solid #e9e2da;border-radius:50%;background:#fff;color:#594a3f;font-size:26px;line-height:1}
+.hf-compare-dialog{width:min(960px,calc(100% - 32px))}
+.hf-compare-note{font-size:13px;color:#75675c;margin:0 0 12px;line-height:1.55}
+.hf-compare-scroll{overflow:auto;max-width:100%;margin:0 0 12px;border:1px solid #e9e2da;border-radius:8px}
+.hf-compare-table{width:100%;border-collapse:separate;border-spacing:0;font-size:14px;text-align:left}
+.hf-compare-table th,.hf-compare-table td{min-width:138px;vertical-align:top;padding:11px;border-right:1px solid #e9e2da;border-bottom:1px solid #e9e2da;overflow-wrap:anywhere}
+.hf-compare-table th:first-child{position:sticky;left:0;background:#f8f5ef;min-width:122px;max-width:150px;z-index:1;color:#625449}
+.hf-compare-table tr>*:last-child{border-right:0}.hf-compare-table tbody tr:last-child>*{border-bottom:0}
+.hf-compare-table thead th{font-weight:650}.hf-compare-table thead img{width:100%;height:95px;object-fit:contain;margin-bottom:8px}.hf-compare-table thead a{display:block;text-decoration:underline;text-underline-offset:3px}
+.hf-compare-remove{display:block;margin-top:9px;border:0;padding:4px 0;background:none;color:#925529;text-decoration:underline;font-size:13px;min-height:36px}
+.hf-compare-body>.button{margin-top:4px}
+@media(max-width:640px){.hf-modal{padding:16px;max-width:calc(100% - 24px);max-height:calc(100dvh - 24px)}.hf-compare-table th,.hf-compare-table td{min-width:126px;font-size:13px;padding:8px}.hf-compare-table th:first-child{min-width:94px;max-width:112px}.hf-compare-table thead img{height:75px}}

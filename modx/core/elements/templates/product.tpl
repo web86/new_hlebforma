@@ -2,7 +2,7 @@
 
 {block 'head'}
     {parent}
-    <link rel="stylesheet" href="/assets/hlebforma/css/product.css?v=0.3.0">
+    <link rel="stylesheet" href="/assets/hlebforma/css/product.css?v=0.3.1">
 {/block}
 
 {block 'content'}
@@ -11,5 +11,5 @@
 
 {block 'scripts'}
     {parent}
-    <script src="/assets/hlebforma/js/product.js?v=0.3.0" defer></script>
+    <script src="/assets/hlebforma/js/product.js?v=0.3.1" defer></script>
 {/block}
